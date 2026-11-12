@@ -1,0 +1,808 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cottonridge Leavers 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>!function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"function"==typeof define&&define.amd?define(["exports"],e):e((t=t||self).St={})}(this,(function(t){"use strict";class e{constructor(t,e){this.state={angle:0,area:[],position:{x:0,y:0},hardAngle:0,hardDrawingAngle:0},this.createdDensity=e,this.nowDrawingDensity=this.createdDensity,this.render=t}setDensity(t){this.createdDensity=t,this.nowDrawingDensity=t}setDrawingDensity(t){this.nowDrawingDensity=t}setPosition(t){this.state.position=t}setAngle(t){this.state.angle=t}setArea(t){this.state.area=t}setHardDrawingAngle(t){this.state.hardDrawingAngle=t}setHardAngle(t){this.state.hardAngle=t,this.state.hardDrawingAngle=t}setOrientation(t){this.orientation=t}getDrawingDensity(){return this.nowDrawingDensity}getDensity(){return this.createdDensity}getHardAngle(){return this.state.hardAngle}}class i extends e{constructor(t,e,i){super(t,i),this.image=null,this.isLoad=!1,this.loadingAngle=0,this.image=new Image,this.image.src=e}draw(t){const e=this.render.getContext(),i=this.render.convertToGlobal(this.state.position),s=this.render.getRect().pageWidth,n=this.render.getRect().height;e.save(),e.translate(i.x,i.y),e.beginPath();for(let t of this.state.area)null!==t&&(t=this.render.convertToGlobal(t),e.lineTo(t.x-i.x,t.y-i.y));e.rotate(this.state.angle),e.clip(),this.isLoad?e.drawImage(this.image,0,0,s,n):this.drawLoader(e,{x:0,y:0},s,n),e.restore()}simpleDraw(t){const e=this.render.getRect(),i=this.render.getContext(),s=e.pageWidth,n=e.height,h=1===t?e.left+e.pageWidth:e.left,r=e.top;this.isLoad?i.drawImage(this.image,h,r,s,n):this.drawLoader(i,{x:h,y:r},s,n)}drawLoader(t,e,i,s){t.beginPath(),t.strokeStyle="rgb(200, 200, 200)",t.fillStyle="rgb(255, 255, 255)",t.lineWidth=1,t.rect(e.x+1,e.y+1,i-1,s-1),t.stroke(),t.fill();const n={x:e.x+i/2,y:e.y+s/2};t.beginPath(),t.lineWidth=10,t.arc(n.x,n.y,20,this.loadingAngle,3*Math.PI/2+this.loadingAngle),t.stroke(),t.closePath(),this.loadingAngle+=.07,this.loadingAngle>=2*Math.PI&&(this.loadingAngle=0)}load(){this.isLoad||(this.image.onload=()=>{this.isLoad=!0})}newTemporaryCopy(){return this}getTemporaryCopy(){return this}hideTemporaryCopy(){}}class s{constructor(t,e){this.pages=[],this.currentPageIndex=0,this.currentSpreadIndex=0,this.landscapeSpread=[],this.portraitSpread=[],this.render=e,this.app=t,this.currentPageIndex=0,this.isShowCover=this.app.getSettings().showCover}destroy(){this.pages=[]}createSpread(){this.landscapeSpread=[],this.portraitSpread=[];for(let t=0;t<this.pages.length;t++)this.portraitSpread.push([t]);let t=0;this.isShowCover&&(this.pages[0].setDensity("hard"),this.landscapeSpread.push([t]),t++);for(let e=t;e<this.pages.length;e+=2)e<this.pages.length-1?this.landscapeSpread.push([e,e+1]):(this.landscapeSpread.push([e]),this.pages[e].setDensity("hard"))}getSpread(){return"landscape"===this.render.getOrientation()?this.landscapeSpread:this.portraitSpread}getSpreadIndexByPage(t){const e=this.getSpread();for(let i=0;i<e.length;i++)if(t===e[i][0]||t===e[i][1])return i;return null}getPageCount(){return this.pages.length}getPages(){return this.pages}getPage(t){if(t>=0&&t<this.pages.length)return this.pages[t];throw new Error("Invalid page number")}nextBy(t){const e=this.pages.indexOf(t);return e<this.pages.length-1?this.pages[e+1]:null}prevBy(t){const e=this.pages.indexOf(t);return e>0?this.pages[e-1]:null}getFlippingPage(t){const e=this.currentSpreadIndex;if("portrait"===this.render.getOrientation())return 0===t?this.pages[e].newTemporaryCopy():this.pages[e-1];{const i=0===t?this.getSpread()[e+1]:this.getSpread()[e-1];return 1===i.length||0===t?this.pages[i[0]]:this.pages[i[1]]}}getBottomPage(t){const e=this.currentSpreadIndex;if("portrait"===this.render.getOrientation())return 0===t?this.pages[e+1]:this.pages[e-1];{const i=0===t?this.getSpread()[e+1]:this.getSpread()[e-1];return 1===i.length?this.pages[i[0]]:0===t?this.pages[i[1]]:this.pages[i[0]]}}showNext(){this.currentSpreadIndex<this.getSpread().length&&(this.currentSpreadIndex++,this.showSpread())}showPrev(){this.currentSpreadIndex>0&&(this.currentSpreadIndex--,this.showSpread())}getCurrentPageIndex(){return this.currentPageIndex}show(t=null){if(null===t&&(t=this.currentPageIndex),t<0||t>=this.pages.length)return;const e=this.getSpreadIndexByPage(t);null!==e&&(this.currentSpreadIndex=e,this.showSpread())}getCurrentSpreadIndex(){return this.currentSpreadIndex}setCurrentSpreadIndex(t){if(!(t>=0&&t<this.getSpread().length))throw new Error("Invalid page");this.currentSpreadIndex=t}showSpread(){const t=this.getSpread()[this.currentSpreadIndex];2===t.length?(this.render.setLeftPage(this.pages[t[0]]),this.render.setRightPage(this.pages[t[1]])):"landscape"===this.render.getOrientation()&&t[0]===this.pages.length-1?(this.render.setLeftPage(this.pages[t[0]]),this.render.setRightPage(null)):(this.render.setLeftPage(null),this.render.setRightPage(this.pages[t[0]])),this.currentPageIndex=t[0],this.app.updatePageIndex(this.currentPageIndex)}}class n extends s{constructor(t,e,i){super(t,e),this.imagesHref=i}load(){for(const t of this.imagesHref){const e=new i(this.render,t,"soft");e.load(),this.pages.push(e)}this.createSpread()}}class h{static GetDistanceBetweenTwoPoint(t,e){return null===t||null===e?1/0:Math.sqrt(Math.pow(e.x-t.x,2)+Math.pow(e.y-t.y,2))}static GetSegmentLength(t){return h.GetDistanceBetweenTwoPoint(t[0],t[1])}static GetAngleBetweenTwoLine(t,e){const i=t[0].y-t[1].y,s=e[0].y-e[1].y,n=t[1].x-t[0].x,h=e[1].x-e[0].x;return Math.acos((i*s+n*h)/(Math.sqrt(i*i+n*n)*Math.sqrt(s*s+h*h)))}static PointInRect(t,e){return null===e?null:e.x>=t.left&&e.x<=t.width+t.left&&e.y>=t.top&&e.y<=t.top+t.height?e:null}static GetRotatedPoint(t,e,i){return{x:t.x*Math.cos(i)+t.y*Math.sin(i)+e.x,y:t.y*Math.cos(i)-t.x*Math.sin(i)+e.y}}static LimitPointToCircle(t,e,i){if(h.GetDistanceBetweenTwoPoint(t,i)<=e)return i;const s=t.x,n=t.y,r=i.x,o=i.y;let a=Math.sqrt(Math.pow(e,2)*Math.pow(s-r,2)/(Math.pow(s-r,2)+Math.pow(n-o,2)))+s;i.x<0&&(a*=-1);let g=(a-s)*(n-o)/(s-r)+n;return s-r+n===0&&(g=e),{x:a,y:g}}static GetIntersectBetweenTwoSegment(t,e,i){return h.PointInRect(t,h.GetIntersectBeetwenTwoLine(e,i))}static GetIntersectBeetwenTwoLine(t,e){const i=t[0].y-t[1].y,s=e[0].y-e[1].y,n=t[1].x-t[0].x,h=e[1].x-e[0].x,r=t[0].x*t[1].y-t[1].x*t[0].y,o=e[0].x*e[1].y-e[1].x*e[0].y,a=i*o-s*r,g=n*o-h*r,l=-(r*h-o*n)/(i*h-s*n),d=-(i*o-s*r)/(i*h-s*n);if(isFinite(l)&&isFinite(d))return{x:l,y:d};if(Math.abs(a-g)<.1)throw new Error("Segment included");return null}static GetCordsFromTwoPoint(t,e){const i=Math.abs(t.x-e.x),s=Math.abs(t.y-e.y),n=Math.max(i,s),h=[t];function r(t,e,i,s,n){return e>t?t+n*(i/s):e<t?t-n*(i/s):t}for(let o=1;o<=n;o+=1)h.push({x:r(t.x,e.x,i,n,o),y:r(t.y,e.y,s,n,o)});return h}}class r extends e{constructor(t,e,i){super(t,i),this.copiedElement=null,this.temporaryCopy=null,this.isLoad=!1,this.element=e,this.element.classList.add("stf__item"),this.element.classList.add("--"+i)}newTemporaryCopy(){return"hard"===this.nowDrawingDensity?this:(null===this.temporaryCopy&&(this.copiedElement=this.element.cloneNode(!0),this.element.parentElement.appendChild(this.copiedElement),this.temporaryCopy=new r(this.render,this.copiedElement,this.nowDrawingDensity)),this.getTemporaryCopy())}getTemporaryCopy(){return this.temporaryCopy}hideTemporaryCopy(){null!==this.temporaryCopy&&(this.copiedElement.remove(),this.copiedElement=null,this.temporaryCopy=null)}draw(t){const e=t||this.nowDrawingDensity,i=this.render.convertToGlobal(this.state.position),s=this.render.getRect().pageWidth,n=this.render.getRect().height;this.element.classList.remove("--simple");const h=`\n            display: block;\n            z-index: ${this.element.style.zIndex};\n            left: 0;\n            top: 0;\n            width: ${s}px;\n            height: ${n}px;\n        `;"hard"===e?this.drawHard(h):this.drawSoft(i,h)}drawHard(t=""){const e=this.render.getRect().left+this.render.getRect().width/2,i=this.state.hardDrawingAngle,s=t+"\n                backface-visibility: hidden;\n                -webkit-backface-visibility: hidden;\n                clip-path: none;\n                -webkit-clip-path: none;\n            "+(0===this.orientation?`transform-origin: ${this.render.getRect().pageWidth}px 0; \n                   transform: translate3d(0, 0, 0) rotateY(${i}deg);`:`transform-origin: 0 0; \n                   transform: translate3d(${e}px, 0, 0) rotateY(${i}deg);`);this.element.style.cssText=s}drawSoft(t,e=""){let i="polygon( ";for(const t of this.state.area)if(null!==t){let e=1===this.render.getDirection()?{x:-t.x+this.state.position.x,y:t.y-this.state.position.y}:{x:t.x-this.state.position.x,y:t.y-this.state.position.y};e=h.GetRotatedPoint(e,{x:0,y:0},this.state.angle),i+=e.x+"px "+e.y+"px, "}i=i.slice(0,-2),i+=")";const s=e+`transform-origin: 0 0; clip-path: ${i}; -webkit-clip-path: ${i};`+(this.render.isSafari()&&0===this.state.angle?`transform: translate(${t.x}px, ${t.y}px);`:`transform: translate3d(${t.x}px, ${t.y}px, 0) rotate(${this.state.angle}rad);`);this.element.style.cssText=s}simpleDraw(t){const e=this.render.getRect(),i=e.pageWidth,s=e.height,n=1===t?e.left+e.pageWidth:e.left,h=e.top;this.element.classList.add("--simple"),this.element.style.cssText=`\n            position: absolute; \n            display: block; \n            height: ${s}px; \n            left: ${n}px; \n            top: ${h}px; \n            width: ${i}px; \n            z-index: ${this.render.getSettings().startZIndex+1};`}getElement(){return this.element}load(){this.isLoad=!0}setOrientation(t){super.setOrientation(t),this.element.classList.remove("--left","--right"),this.element.classList.add(1===t?"--right":"--left")}setDrawingDensity(t){this.element.classList.remove("--soft","--hard"),this.element.classList.add("--"+t),super.setDrawingDensity(t)}}class o extends s{constructor(t,e,i,s){super(t,e),this.element=i,this.pagesElement=s}load(){for(const t of this.pagesElement){const e=new r(this.render,t,"hard"===t.dataset.density?"hard":"soft");e.load(),this.pages.push(e)}this.createSpread()}}class a{constructor(t,e,i,s){this.direction=t,this.corner=e,this.topIntersectPoint=null,this.sideIntersectPoint=null,this.bottomIntersectPoint=null,this.pageWidth=parseInt(i,10),this.pageHeight=parseInt(s,10)}calc(t){try{return this.position=this.calcAngleAndPosition(t),this.calculateIntersectPoint(this.position),!0}catch(t){return!1}}getFlippingClipArea(){const t=[];let e=!1;return t.push(this.rect.topLeft),t.push(this.topIntersectPoint),null===this.sideIntersectPoint?e=!0:(t.push(this.sideIntersectPoint),null===this.bottomIntersectPoint&&(e=!1)),t.push(this.bottomIntersectPoint),(e||"bottom"===this.corner)&&t.push(this.rect.bottomLeft),t}getBottomClipArea(){const t=[];return t.push(this.topIntersectPoint),"top"===this.corner?t.push({x:this.pageWidth,y:0}):(null!==this.topIntersectPoint&&t.push({x:this.pageWidth,y:0}),t.push({x:this.pageWidth,y:this.pageHeight})),null!==this.sideIntersectPoint?h.GetDistanceBetweenTwoPoint(this.sideIntersectPoint,this.topIntersectPoint)>=10&&t.push(this.sideIntersectPoint):"top"===this.corner&&t.push({x:this.pageWidth,y:this.pageHeight}),t.push(this.bottomIntersectPoint),t.push(this.topIntersectPoint),t}getAngle(){return 0===this.direction?-this.angle:this.angle}getRect(){return this.rect}getPosition(){return this.position}getActiveCorner(){return 0===this.direction?this.rect.topLeft:this.rect.topRight}getDirection(){return this.direction}getFlippingProgress(){return Math.abs((this.position.x-this.pageWidth)/(2*this.pageWidth)*100)}getCorner(){return this.corner}getBottomPagePosition(){return 1===this.direction?{x:this.pageWidth,y:0}:{x:0,y:0}}getShadowStartPoint(){return"top"===this.corner?this.topIntersectPoint:null!==this.sideIntersectPoint?this.sideIntersectPoint:this.topIntersectPoint}getShadowAngle(){const t=h.GetAngleBetweenTwoLine(this.getSegmentToShadowLine(),[{x:0,y:0},{x:this.pageWidth,y:0}]);return 0===this.direction?t:Math.PI-t}calcAngleAndPosition(t){let e=t;if(this.updateAngleAndGeometry(e),e="top"===this.corner?this.checkPositionAtCenterLine(e,{x:0,y:0},{x:0,y:this.pageHeight}):this.checkPositionAtCenterLine(e,{x:0,y:this.pageHeight},{x:0,y:0}),Math.abs(e.x-this.pageWidth)<1&&Math.abs(e.y)<1)throw new Error("Point is too small");return e}updateAngleAndGeometry(t){this.angle=this.calculateAngle(t),this.rect=this.getPageRect(t)}calculateAngle(t){const e=this.pageWidth-t.x+1,i="bottom"===this.corner?this.pageHeight-t.y:t.y;let s=2*Math.acos(e/Math.sqrt(i*i+e*e));i<0&&(s=-s);const n=Math.PI-s;if(!isFinite(s)||n>=0&&n<.003)throw new Error("The G point is too small");return"bottom"===this.corner&&(s=-s),s}getPageRect(t){return"top"===this.corner?this.getRectFromBasePoint([{x:0,y:0},{x:this.pageWidth,y:0},{x:0,y:this.pageHeight},{x:this.pageWidth,y:this.pageHeight}],t):this.getRectFromBasePoint([{x:0,y:-this.pageHeight},{x:this.pageWidth,y:-this.pageHeight},{x:0,y:0},{x:this.pageWidth,y:0}],t)}getRectFromBasePoint(t,e){return{topLeft:this.getRotatedPoint(t[0],e),topRight:this.getRotatedPoint(t[1],e),bottomLeft:this.getRotatedPoint(t[2],e),bottomRight:this.getRotatedPoint(t[3],e)}}getRotatedPoint(t,e){return{x:t.x*Math.cos(this.angle)+t.y*Math.sin(this.angle)+e.x,y:t.y*Math.cos(this.angle)-t.x*Math.sin(this.angle)+e.y}}calculateIntersectPoint(t){const e={left:-1,top:-1,width:this.pageWidth+2,height:this.pageHeight+2};"top"===this.corner?(this.topIntersectPoint=h.GetIntersectBetweenTwoSegment(e,[t,this.rect.topRight],[{x:0,y:0},{x:this.pageWidth,y:0}]),this.sideIntersectPoint=h.GetIntersectBetweenTwoSegment(e,[t,this.rect.bottomLeft],[{x:this.pageWidth,y:0},{x:this.pageWidth,y:this.pageHeight}]),this.bottomIntersectPoint=h.GetIntersectBetweenTwoSegment(e,[this.rect.bottomLeft,this.rect.bottomRight],[{x:0,y:this.pageHeight},{x:this.pageWidth,y:this.pageHeight}])):(this.topIntersectPoint=h.GetIntersectBetweenTwoSegment(e,[this.rect.topLeft,this.rect.topRight],[{x:0,y:0},{x:this.pageWidth,y:0}]),this.sideIntersectPoint=h.GetIntersectBetweenTwoSegment(e,[t,this.rect.topLeft],[{x:this.pageWidth,y:0},{x:this.pageWidth,y:this.pageHeight}]),this.bottomIntersectPoint=h.GetIntersectBetweenTwoSegment(e,[this.rect.bottomLeft,this.rect.bottomRight],[{x:0,y:this.pageHeight},{x:this.pageWidth,y:this.pageHeight}]))}checkPositionAtCenterLine(t,e,i){let s=t;const n=h.LimitPointToCircle(e,this.pageWidth,s);s!==n&&(s=n,this.updateAngleAndGeometry(s));const r=Math.sqrt(Math.pow(this.pageWidth,2)+Math.pow(this.pageHeight,2));let o=this.rect.bottomRight,a=this.rect.topLeft;if("bottom"===this.corner&&(o=this.rect.topRight,a=this.rect.bottomLeft),o.x<=0){const t=h.LimitPointToCircle(i,r,a);t!==s&&(s=t,this.updateAngleAndGeometry(s))}return s}getSegmentToShadowLine(){const t=this.getShadowStartPoint();return[t,t!==this.sideIntersectPoint&&null!==this.sideIntersectPoint?this.sideIntersectPoint:this.bottomIntersectPoint]}}class g{constructor(t,e){this.flippingPage=null,this.bottomPage=null,this.calc=null,this.state="read",this.render=t,this.app=e}fold(t){this.setState("user_fold"),null===this.calc&&this.start(t),this.do(this.render.convertToPage(t))}flip(t){if(this.app.getSettings().disableFlipByClick&&!this.isPointOnCorners(t))return;if(null!==this.calc&&this.render.finishAnimation(),!this.start(t))return;const e=this.getBoundsRect();this.setState("flipping");const i=e.height/10,s="bottom"===this.calc.getCorner()?e.height-i:i,n="bottom"===this.calc.getCorner()?e.height:0;this.calc.calc({x:e.pageWidth-i,y:s}),this.animateFlippingTo({x:e.pageWidth-i,y:s},{x:-e.pageWidth,y:n},!0)}start(t){this.reset();const e=this.render.convertToBook(t),i=this.getBoundsRect(),s=this.getDirectionByPoint(e),n=e.y>=i.height/2?"bottom":"top";if(!this.checkDirection(s))return!1;try{if(this.flippingPage=this.app.getPageCollection().getFlippingPage(s),this.bottomPage=this.app.getPageCollection().getBottomPage(s),"landscape"===this.render.getOrientation())if(1===s){const t=this.app.getPageCollection().nextBy(this.flippingPage);null!==t&&this.flippingPage.getDensity()!==t.getDensity()&&(this.flippingPage.setDrawingDensity("hard"),t.setDrawingDensity("hard"))}else{const t=this.app.getPageCollection().prevBy(this.flippingPage);null!==t&&this.flippingPage.getDensity()!==t.getDensity()&&(this.flippingPage.setDrawingDensity("hard"),t.setDrawingDensity("hard"))}return this.render.setDirection(s),this.calc=new a(s,n,i.pageWidth.toString(10),i.height.toString(10)),!0}catch(t){return!1}}do(t){if(null!==this.calc&&this.calc.calc(t)){const t=this.calc.getFlippingProgress();this.bottomPage.setArea(this.calc.getBottomClipArea()),this.bottomPage.setPosition(this.calc.getBottomPagePosition()),this.bottomPage.setAngle(0),this.bottomPage.setHardAngle(0),this.flippingPage.setArea(this.calc.getFlippingClipArea()),this.flippingPage.setPosition(this.calc.getActiveCorner()),this.flippingPage.setAngle(this.calc.getAngle()),0===this.calc.getDirection()?this.flippingPage.setHardAngle(90*(200-2*t)/100):this.flippingPage.setHardAngle(-90*(200-2*t)/100),this.render.setPageRect(this.calc.getRect()),this.render.setBottomPage(this.bottomPage),this.render.setFlippingPage(this.flippingPage),this.render.setShadowData(this.calc.getShadowStartPoint(),this.calc.getShadowAngle(),t,this.calc.getDirection())}}flipToPage(t,e){const i=this.app.getPageCollection().getCurrentSpreadIndex(),s=this.app.getPageCollection().getSpreadIndexByPage(t);try{s>i&&(this.app.getPageCollection().setCurrentSpreadIndex(s-1),this.flipNext(e)),s<i&&(this.app.getPageCollection().setCurrentSpreadIndex(s+1),this.flipPrev(e))}catch(t){}}flipNext(t){this.flip({x:this.render.getRect().left+2*this.render.getRect().pageWidth-10,y:"top"===t?1:this.render.getRect().height-2})}flipPrev(t){this.flip({x:10,y:"top"===t?1:this.render.getRect().height-2})}stopMove(){if(null===this.calc)return;const t=this.calc.getPosition(),e=this.getBoundsRect(),i="bottom"===this.calc.getCorner()?e.height:0;t.x<=0?this.animateFlippingTo(t,{x:-e.pageWidth,y:i},!0):this.animateFlippingTo(t,{x:e.pageWidth,y:i},!1)}showCorner(t){if(!this.checkState("read","fold_corner"))return;const e=this.getBoundsRect(),i=e.pageWidth;if(this.isPointOnCorners(t))if(null===this.calc){if(!this.start(t))return;this.setState("fold_corner"),this.calc.calc({x:i-1,y:1});const s=50,n="bottom"===this.calc.getCorner()?e.height-1:1,h="bottom"===this.calc.getCorner()?e.height-s:s;this.animateFlippingTo({x:i-1,y:n},{x:i-s,y:h},!1,!1)}else this.do(this.render.convertToPage(t));else this.setState("read"),this.render.finishAnimation(),this.stopMove()}animateFlippingTo(t,e,i,s=!0){const n=h.GetCordsFromTwoPoint(t,e),r=[];for(const t of n)r.push(()=>this.do(t));const o=this.getAnimationDuration(n.length);this.render.startAnimation(r,o,()=>{this.calc&&(i&&(1===this.calc.getDirection()?this.app.turnToPrevPage():this.app.turnToNextPage()),s&&(this.render.setBottomPage(null),this.render.setFlippingPage(null),this.render.clearShadow(),this.setState("read"),this.reset()))})}getCalculation(){return this.calc}getState(){return this.state}setState(t){this.state!==t&&(this.app.updateState(t),this.state=t)}getDirectionByPoint(t){const e=this.getBoundsRect();if("portrait"===this.render.getOrientation()){if(t.x-e.pageWidth<=e.width/5)return 1}else if(t.x<e.width/2)return 1;return 0}getAnimationDuration(t){const e=this.app.getSettings().flippingTime;return t>=1e3?e:t/1e3*e}checkDirection(t){return 0===t?this.app.getCurrentPageIndex()<this.app.getPageCount()-1:this.app.getCurrentPageIndex()>=1}reset(){this.calc=null,this.flippingPage=null,this.bottomPage=null}getBoundsRect(){return this.render.getRect()}checkState(...t){for(const e of t)if(this.state===e)return!0;return!1}isPointOnCorners(t){const e=this.getBoundsRect(),i=e.pageWidth,s=Math.sqrt(Math.pow(i,2)+Math.pow(e.height,2))/5,n=this.render.convertToBook(t);return n.x>0&&n.y>0&&n.x<e.width&&n.y<e.height&&(n.x<s||n.x>e.width-s)&&(n.y<s||n.y>e.height-s)}}class l{constructor(t,e){this.leftPage=null,this.rightPage=null,this.flippingPage=null,this.bottomPage=null,this.direction=null,this.orientation=null,this.shadow=null,this.animation=null,this.pageRect=null,this.boundsRect=null,this.timer=0,this.safari=!1,this.setting=e,this.app=t;const i=new RegExp("Version\\/[\\d\\.]+.*Safari/");this.safari=null!==i.exec(window.navigator.userAgent)}render(t){if(null!==this.animation){const e=Math.round((t-this.animation.startedAt)/this.animation.durationFrame);e<this.animation.frames.length?this.animation.frames[e]():(this.animation.onAnimateEnd(),this.animation=null)}this.timer=t,this.drawFrame()}start(){this.update();const t=e=>{this.render(e),requestAnimationFrame(t)};requestAnimationFrame(t)}startAnimation(t,e,i){this.finishAnimation(),this.animation={frames:t,duration:e,durationFrame:e/t.length,onAnimateEnd:i,startedAt:this.timer}}finishAnimation(){null!==this.animation&&(this.animation.frames[this.animation.frames.length-1](),null!==this.animation.onAnimateEnd&&this.animation.onAnimateEnd()),this.animation=null}update(){this.boundsRect=null;const t=this.calculateBoundsRect();this.orientation!==t&&(this.orientation=t,this.app.updateOrientation(t))}calculateBoundsRect(){let t="landscape";const e=this.getBlockWidth(),i=e/2,s=this.getBlockHeight()/2,n=this.setting.width/this.setting.height;let h=this.setting.width,r=this.setting.height,o=i-h;return"stretch"===this.setting.size?(e<2*this.setting.minWidth&&this.app.getSettings().usePortrait&&(t="portrait"),h="portrait"===t?this.getBlockWidth():this.getBlockWidth()/2,h>this.setting.maxWidth&&(h=this.setting.maxWidth),r=h/n,r>this.getBlockHeight()&&(r=this.getBlockHeight(),h=r*n),o="portrait"===t?i-h/2-h:i-h):e<2*h&&this.app.getSettings().usePortrait&&(t="portrait",o=i-h/2-h),this.boundsRect={left:o,top:s-r/2,width:2*h,height:r,pageWidth:h},t}setShadowData(t,e,i,s){if(!this.app.getSettings().drawShadow)return;const n=100*this.getSettings().maxShadowOpacity;this.shadow={pos:t,angle:e,width:3*this.getRect().pageWidth/4*i/100,opacity:(100-i)*n/100/100,direction:s,progress:2*i}}clearShadow(){this.shadow=null}getBlockWidth(){return this.app.getUI().getDistElement().offsetWidth}getBlockHeight(){return this.app.getUI().getDistElement().offsetHeight}getDirection(){return this.direction}getRect(){return null===this.boundsRect&&this.calculateBoundsRect(),this.boundsRect}getSettings(){return this.app.getSettings()}getOrientation(){return this.orientation}setPageRect(t){this.pageRect=t}setDirection(t){this.direction=t}setRightPage(t){null!==t&&t.setOrientation(1),this.rightPage=t}setLeftPage(t){null!==t&&t.setOrientation(0),this.leftPage=t}setBottomPage(t){null!==t&&t.setOrientation(1===this.direction?0:1),this.bottomPage=t}setFlippingPage(t){null!==t&&t.setOrientation(0===this.direction&&"portrait"!==this.orientation?0:1),this.flippingPage=t}convertToBook(t){const e=this.getRect();return{x:t.x-e.left,y:t.y-e.top}}isSafari(){return this.safari}convertToPage(t,e){e||(e=this.direction);const i=this.getRect();return{x:0===e?t.x-i.left-i.width/2:i.width/2-t.x+i.left,y:t.y-i.top}}convertToGlobal(t,e){if(e||(e=this.direction),null==t)return null;const i=this.getRect();return{x:0===e?t.x+i.left+i.width/2:i.width/2-t.x+i.left,y:t.y+i.top}}convertRectToGlobal(t,e){return e||(e=this.direction),{topLeft:this.convertToGlobal(t.topLeft,e),topRight:this.convertToGlobal(t.topRight,e),bottomLeft:this.convertToGlobal(t.bottomLeft,e),bottomRight:this.convertToGlobal(t.bottomRight,e)}}}class d extends l{constructor(t,e,i){super(t,e),this.canvas=i,this.ctx=i.getContext("2d")}getContext(){return this.ctx}reload(){}drawFrame(){this.clear(),"portrait"!==this.orientation&&null!=this.leftPage&&this.leftPage.simpleDraw(0),null!=this.rightPage&&this.rightPage.simpleDraw(1),null!=this.bottomPage&&this.bottomPage.draw(),this.drawBookShadow(),null!=this.flippingPage&&this.flippingPage.draw(),null!=this.shadow&&(this.drawOuterShadow(),this.drawInnerShadow());const t=this.getRect();"portrait"===this.orientation&&(this.ctx.beginPath(),this.ctx.rect(t.left+t.pageWidth,t.top,t.width,t.height),this.ctx.clip())}drawBookShadow(){const t=this.getRect();this.ctx.save(),this.ctx.beginPath();const e=t.width/20;this.ctx.rect(t.left,t.top,t.width,t.height);const i={x:t.left+t.width/2-e/2,y:0};this.ctx.translate(i.x,i.y);const s=this.ctx.createLinearGradient(0,0,e,0);s.addColorStop(0,"rgba(0, 0, 0, 0)"),s.addColorStop(.4,"rgba(0, 0, 0, 0.2)"),s.addColorStop(.49,"rgba(0, 0, 0, 0.1)"),s.addColorStop(.5,"rgba(0, 0, 0, 0.5)"),s.addColorStop(.51,"rgba(0, 0, 0, 0.4)"),s.addColorStop(1,"rgba(0, 0, 0, 0)"),this.ctx.clip(),this.ctx.fillStyle=s,this.ctx.fillRect(0,0,e,2*t.height),this.ctx.restore()}drawOuterShadow(){const t=this.getRect();this.ctx.save(),this.ctx.beginPath(),this.ctx.rect(t.left,t.top,t.width,t.height);const e=this.convertToGlobal({x:this.shadow.pos.x,y:this.shadow.pos.y});this.ctx.translate(e.x,e.y),this.ctx.rotate(Math.PI+this.shadow.angle+Math.PI/2);const i=this.ctx.createLinearGradient(0,0,this.shadow.width,0);0===this.shadow.direction?(this.ctx.translate(0,-100),i.addColorStop(0,"rgba(0, 0, 0, "+this.shadow.opacity+")"),i.addColorStop(1,"rgba(0, 0, 0, 0)")):(this.ctx.translate(-this.shadow.width,-100),i.addColorStop(0,"rgba(0, 0, 0, 0)"),i.addColorStop(1,"rgba(0, 0, 0, "+this.shadow.opacity+")")),this.ctx.clip(),this.ctx.fillStyle=i,this.ctx.fillRect(0,0,this.shadow.width,2*t.height),this.ctx.restore()}drawInnerShadow(){const t=this.getRect();this.ctx.save(),this.ctx.beginPath();const e=this.convertToGlobal({x:this.shadow.pos.x,y:this.shadow.pos.y}),i=this.convertRectToGlobal(this.pageRect);this.ctx.moveTo(i.topLeft.x,i.topLeft.y),this.ctx.lineTo(i.topRight.x,i.topRight.y),this.ctx.lineTo(i.bottomRight.x,i.bottomRight.y),this.ctx.lineTo(i.bottomLeft.x,i.bottomLeft.y),this.ctx.translate(e.x,e.y),this.ctx.rotate(Math.PI+this.shadow.angle+Math.PI/2);const s=3*this.shadow.width/4,n=this.ctx.createLinearGradient(0,0,s,0);0===this.shadow.direction?(this.ctx.translate(-s,-100),n.addColorStop(1,"rgba(0, 0, 0, "+this.shadow.opacity+")"),n.addColorStop(.9,"rgba(0, 0, 0, 0.05)"),n.addColorStop(.7,"rgba(0, 0, 0, "+this.shadow.opacity+")"),n.addColorStop(0,"rgba(0, 0, 0, 0)")):(this.ctx.translate(0,-100),n.addColorStop(0,"rgba(0, 0, 0, "+this.shadow.opacity+")"),n.addColorStop(.1,"rgba(0, 0, 0, 0.05)"),n.addColorStop(.3,"rgba(0, 0, 0, "+this.shadow.opacity+")"),n.addColorStop(1,"rgba(0, 0, 0, 0)")),this.ctx.clip(),this.ctx.fillStyle=n,this.ctx.fillRect(0,0,s,2*t.height),this.ctx.restore()}clear(){this.ctx.fillStyle="white",this.ctx.fillRect(0,0,this.canvas.width,this.canvas.height)}}class p{constructor(t,e,i){this.touchPoint=null,this.swipeTimeout=250,this.onResize=()=>{this.update()},this.onMouseDown=t=>{if(this.checkTarget(t.target)){const e=this.getMousePos(t.clientX,t.clientY);this.app.startUserTouch(e),t.preventDefault()}},this.onTouchStart=t=>{if(this.checkTarget(t.target)&&t.changedTouches.length>0){const e=t.changedTouches[0],i=this.getMousePos(e.clientX,e.clientY);this.touchPoint={point:i,time:Date.now()},setTimeout(()=>{null!==this.touchPoint&&this.app.startUserTouch(i)},this.swipeTimeout),this.app.getSettings().mobileScrollSupport||t.preventDefault()}},this.onMouseUp=t=>{const e=this.getMousePos(t.clientX,t.clientY);this.app.userStop(e)},this.onMouseMove=t=>{const e=this.getMousePos(t.clientX,t.clientY);this.app.userMove(e,!1)},this.onTouchMove=t=>{if(t.changedTouches.length>0){const e=t.changedTouches[0],i=this.getMousePos(e.clientX,e.clientY);this.app.getSettings().mobileScrollSupport?(null!==this.touchPoint&&(Math.abs(this.touchPoint.point.x-i.x)>10||"read"!==this.app.getState())&&t.cancelable&&this.app.userMove(i,!0),"read"!==this.app.getState()&&t.preventDefault()):this.app.userMove(i,!0)}},this.onTouchEnd=t=>{if(t.changedTouches.length>0){const e=t.changedTouches[0],i=this.getMousePos(e.clientX,e.clientY);let s=!1;if(null!==this.touchPoint){const t=i.x-this.touchPoint.point.x,e=Math.abs(i.y-this.touchPoint.point.y);Math.abs(t)>this.swipeDistance&&e<2*this.swipeDistance&&Date.now()-this.touchPoint.time<this.swipeTimeout&&(t>0?this.app.flipPrev(this.touchPoint.point.y<this.app.getRender().getRect().height/2?"top":"bottom"):this.app.flipNext(this.touchPoint.point.y<this.app.getRender().getRect().height/2?"top":"bottom"),s=!0),this.touchPoint=null}this.app.userStop(i,s)}},this.parentElement=t,t.classList.add("stf__parent"),t.insertAdjacentHTML("afterbegin",'<div class="stf__wrapper"></div>'),this.wrapper=t.querySelector(".stf__wrapper"),this.app=e;const s=this.app.getSettings().usePortrait?1:2;t.style.minWidth=i.minWidth*s+"px",t.style.minHeight=i.minHeight+"px","fixed"===i.size&&(t.style.minWidth=i.width*s+"px",t.style.minHeight=i.height+"px"),i.autoSize&&(t.style.width="100%",t.style.maxWidth=2*i.maxWidth+"px"),t.style.display="block",window.addEventListener("resize",this.onResize,!1),this.swipeDistance=i.swipeDistance}destroy(){this.app.getSettings().useMouseEvents&&this.removeHandlers(),this.distElement.remove(),this.wrapper.remove()}getDistElement(){return this.distElement}getWrapper(){return this.wrapper}setOrientationStyle(t){this.wrapper.classList.remove("--portrait","--landscape"),"portrait"===t?(this.app.getSettings().autoSize&&(this.wrapper.style.paddingBottom=this.app.getSettings().height/this.app.getSettings().width*100+"%"),this.wrapper.classList.add("--portrait")):(this.app.getSettings().autoSize&&(this.wrapper.style.paddingBottom=this.app.getSettings().height/(2*this.app.getSettings().width)*100+"%"),this.wrapper.classList.add("--landscape")),this.update()}removeHandlers(){window.removeEventListener("resize",this.onResize),this.distElement.removeEventListener("mousedown",this.onMouseDown),this.distElement.removeEventListener("touchstart",this.onTouchStart),window.removeEventListener("mousemove",this.onMouseMove),window.removeEventListener("touchmove",this.onTouchMove),window.removeEventListener("mouseup",this.onMouseUp),window.removeEventListener("touchend",this.onTouchEnd)}setHandlers(){window.addEventListener("resize",this.onResize,!1),this.app.getSettings().useMouseEvents&&(this.distElement.addEventListener("mousedown",this.onMouseDown),this.distElement.addEventListener("touchstart",this.onTouchStart),window.addEventListener("mousemove",this.onMouseMove),window.addEventListener("touchmove",this.onTouchMove,{passive:!this.app.getSettings().mobileScrollSupport}),window.addEventListener("mouseup",this.onMouseUp),window.addEventListener("touchend",this.onTouchEnd))}getMousePos(t,e){const i=this.distElement.getBoundingClientRect();return{x:t-i.left,y:e-i.top}}checkTarget(t){return!this.app.getSettings().clickEventForward||!["a","button"].includes(t.tagName.toLowerCase())}}class c extends p{constructor(t,e,i,s){super(t,e,i),this.wrapper.insertAdjacentHTML("afterbegin",'<div class="stf__block"></div>'),this.distElement=t.querySelector(".stf__block"),this.items=s;for(const t of s)this.distElement.appendChild(t);this.setHandlers()}clear(){for(const t of this.items)this.parentElement.appendChild(t)}updateItems(t){this.removeHandlers(),this.distElement.innerHTML="";for(const e of t)this.distElement.appendChild(e);this.items=t,this.setHandlers()}update(){this.app.getRender().update()}}class u extends p{constructor(t,e,i){super(t,e,i),this.wrapper.innerHTML='<canvas class="stf__canvas"></canvas>',this.canvas=t.querySelectorAll("canvas")[0],this.distElement=this.canvas,this.resizeCanvas(),this.setHandlers()}resizeCanvas(){const t=getComputedStyle(this.canvas),e=parseInt(t.getPropertyValue("width"),10),i=parseInt(t.getPropertyValue("height"),10);this.canvas.width=e,this.canvas.height=i}getCanvas(){return this.canvas}update(){this.resizeCanvas(),this.app.getRender().update()}}class w extends l{constructor(t,e,i){super(t,e),this.outerShadow=null,this.innerShadow=null,this.hardShadow=null,this.hardInnerShadow=null,this.element=i,this.createShadows()}createShadows(){this.element.insertAdjacentHTML("beforeend",'<div class="stf__outerShadow"></div>\n             <div class="stf__innerShadow"></div>\n             <div class="stf__hardShadow"></div>\n             <div class="stf__hardInnerShadow"></div>'),this.outerShadow=this.element.querySelector(".stf__outerShadow"),this.innerShadow=this.element.querySelector(".stf__innerShadow"),this.hardShadow=this.element.querySelector(".stf__hardShadow"),this.hardInnerShadow=this.element.querySelector(".stf__hardInnerShadow")}clearShadow(){super.clearShadow(),this.outerShadow.style.cssText="display: none",this.innerShadow.style.cssText="display: none",this.hardShadow.style.cssText="display: none",this.hardInnerShadow.style.cssText="display: none"}reload(){this.element.querySelector(".stf__outerShadow")||this.createShadows()}drawHardInnerShadow(){const t=this.getRect(),e=this.shadow.progress>100?200-this.shadow.progress:this.shadow.progress;let i=(100-e)*(2.5*t.pageWidth)/100+20;i>t.pageWidth&&(i=t.pageWidth);let s=`\n            display: block;\n            z-index: ${(this.getSettings().startZIndex+5).toString(10)};\n            width: ${i}px;\n            height: ${t.height}px;\n            background: linear-gradient(to right,\n                rgba(0, 0, 0, ${this.shadow.opacity*e/100}) 5%,\n                rgba(0, 0, 0, 0) 100%);\n            left: ${t.left+t.width/2}px;\n            transform-origin: 0 0;\n        `;s+=0===this.getDirection()&&this.shadow.progress>100||1===this.getDirection()&&this.shadow.progress<=100?"transform: translate3d(0, 0, 0);":"transform: translate3d(0, 0, 0) rotateY(180deg);",this.hardInnerShadow.style.cssText=s}drawHardOuterShadow(){const t=this.getRect();let e=(100-(this.shadow.progress>100?200-this.shadow.progress:this.shadow.progress))*(2.5*t.pageWidth)/100+20;e>t.pageWidth&&(e=t.pageWidth);let i=`\n            display: block;\n            z-index: ${(this.getSettings().startZIndex+4).toString(10)};\n            width: ${e}px;\n            height: ${t.height}px;\n            background: linear-gradient(to left, rgba(0, 0, 0, ${this.shadow.opacity}) 5%, rgba(0, 0, 0, 0) 100%);\n            left: ${t.left+t.width/2}px;\n            transform-origin: 0 0;\n        `;i+=0===this.getDirection()&&this.shadow.progress>100||1===this.getDirection()&&this.shadow.progress<=100?"transform: translate3d(0, 0, 0) rotateY(180deg);":"transform: translate3d(0, 0, 0);",this.hardShadow.style.cssText=i}drawInnerShadow(){const t=this.getRect(),e=3*this.shadow.width/4,i=0===this.getDirection()?e:0,s=0===this.getDirection()?"to left":"to right",n=this.convertToGlobal(this.shadow.pos),r=this.shadow.angle+3*Math.PI/2,o=[this.pageRect.topLeft,this.pageRect.topRight,this.pageRect.bottomRight,this.pageRect.bottomLeft];let a="polygon( ";for(const t of o){let e=1===this.getDirection()?{x:-t.x+this.shadow.pos.x,y:t.y-this.shadow.pos.y}:{x:t.x-this.shadow.pos.x,y:t.y-this.shadow.pos.y};e=h.GetRotatedPoint(e,{x:i,y:100},r),a+=e.x+"px "+e.y+"px, "}a=a.slice(0,-2),a+=")";const g=`\n            display: block;\n            z-index: ${(this.getSettings().startZIndex+10).toString(10)};\n            width: ${e}px;\n            height: ${2*t.height}px;\n            background: linear-gradient(${s},\n                rgba(0, 0, 0, ${this.shadow.opacity}) 5%,\n                rgba(0, 0, 0, 0.05) 15%,\n                rgba(0, 0, 0, ${this.shadow.opacity}) 35%,\n                rgba(0, 0, 0, 0) 100%);\n            transform-origin: ${i}px 100px;\n            transform: translate3d(${n.x-i}px, ${n.y-100}px, 0) rotate(${r}rad);\n            clip-path: ${a};\n            -webkit-clip-path: ${a};\n        `;this.innerShadow.style.cssText=g}drawOuterShadow(){const t=this.getRect(),e=this.convertToGlobal({x:this.shadow.pos.x,y:this.shadow.pos.y}),i=this.shadow.angle+3*Math.PI/2,s=1===this.getDirection()?this.shadow.width:0,n=0===this.getDirection()?"to right":"to left",r=[{x:0,y:0},{x:t.pageWidth,y:0},{x:t.pageWidth,y:t.height},{x:0,y:t.height}];let o="polygon( ";for(const t of r)if(null!==t){let e=1===this.getDirection()?{x:-t.x+this.shadow.pos.x,y:t.y-this.shadow.pos.y}:{x:t.x-this.shadow.pos.x,y:t.y-this.shadow.pos.y};e=h.GetRotatedPoint(e,{x:s,y:100},i),o+=e.x+"px "+e.y+"px, "}o=o.slice(0,-2),o+=")";const a=`\n            display: block;\n            z-index: ${(this.getSettings().startZIndex+10).toString(10)};\n            width: ${this.shadow.width}px;\n            height: ${2*t.height}px;\n            background: linear-gradient(${n}, rgba(0, 0, 0, ${this.shadow.opacity}), rgba(0, 0, 0, 0));\n            transform-origin: ${s}px 100px;\n            transform: translate3d(${e.x-s}px, ${e.y-100}px, 0) rotate(${i}rad);\n            clip-path: ${o};\n            -webkit-clip-path: ${o};\n        `;this.outerShadow.style.cssText=a}drawLeftPage(){"portrait"!==this.orientation&&null!==this.leftPage&&(1===this.direction&&null!==this.flippingPage&&"hard"===this.flippingPage.getDrawingDensity()?(this.leftPage.getElement().style.zIndex=(this.getSettings().startZIndex+5).toString(10),this.leftPage.setHardDrawingAngle(180+this.flippingPage.getHardAngle()),this.leftPage.draw(this.flippingPage.getDrawingDensity())):this.leftPage.simpleDraw(0))}drawRightPage(){null!==this.rightPage&&(0===this.direction&&null!==this.flippingPage&&"hard"===this.flippingPage.getDrawingDensity()?(this.rightPage.getElement().style.zIndex=(this.getSettings().startZIndex+5).toString(10),this.rightPage.setHardDrawingAngle(180+this.flippingPage.getHardAngle()),this.rightPage.draw(this.flippingPage.getDrawingDensity())):this.rightPage.simpleDraw(1))}drawBottomPage(){if(null===this.bottomPage)return;const t=null!=this.flippingPage?this.flippingPage.getDrawingDensity():null;"portrait"===this.orientation&&1===this.direction||(this.bottomPage.getElement().style.zIndex=(this.getSettings().startZIndex+3).toString(10),this.bottomPage.draw(t))}drawFrame(){this.clear(),this.drawLeftPage(),this.drawRightPage(),this.drawBottomPage(),null!=this.flippingPage&&(this.flippingPage.getElement().style.zIndex=(this.getSettings().startZIndex+5).toString(10),this.flippingPage.draw()),null!=this.shadow&&null!==this.flippingPage&&("soft"===this.flippingPage.getDrawingDensity()?(this.drawOuterShadow(),this.drawInnerShadow()):(this.drawHardOuterShadow(),this.drawHardInnerShadow()))}clear(){for(const t of this.app.getPageCollection().getPages())t!==this.leftPage&&t!==this.rightPage&&t!==this.flippingPage&&t!==this.bottomPage&&(t.getElement().style.cssText="display: none"),t.getTemporaryCopy()!==this.flippingPage&&t.hideTemporaryCopy()}update(){super.update(),null!==this.rightPage&&this.rightPage.setOrientation(1),null!==this.leftPage&&this.leftPage.setOrientation(0)}}class x{constructor(){this._default={startPage:0,size:"fixed",width:0,height:0,minWidth:0,maxWidth:0,minHeight:0,maxHeight:0,drawShadow:!0,flippingTime:1e3,usePortrait:!0,startZIndex:0,autoSize:!0,maxShadowOpacity:1,showCover:!1,mobileScrollSupport:!0,swipeDistance:30,clickEventForward:!0,useMouseEvents:!0,showPageCorners:!0,disableFlipByClick:!1}}getSettings(t){const e=this._default;if(Object.assign(e,t),"stretch"!==e.size&&"fixed"!==e.size)throw new Error('Invalid size type. Available only "fixed" and "stretch" value');if(e.width<=0||e.height<=0)throw new Error("Invalid width or height");if(e.flippingTime<=0)throw new Error("Invalid flipping time");return"stretch"===e.size?(e.minWidth<=0&&(e.minWidth=100),e.maxWidth<e.minWidth&&(e.maxWidth=2e3),e.minHeight<=0&&(e.minHeight=100),e.maxHeight<e.minHeight&&(e.maxHeight=2e3)):(e.minWidth=e.width,e.maxWidth=e.width,e.minHeight=e.height,e.maxHeight=e.height),e}}!function(t,e){void 0===e&&(e={});var i=e.insertAt;if(t&&"undefined"!=typeof document){var s=document.head||document.getElementsByTagName("head")[0],n=document.createElement("style");n.type="text/css","top"===i&&s.firstChild?s.insertBefore(n,s.firstChild):s.appendChild(n),n.styleSheet?n.styleSheet.cssText=t:n.appendChild(document.createTextNode(t))}}(".stf__parent {\n  position: relative;\n  display: block;\n  box-sizing: border-box;\n  transform: translateZ(0);\n\n  -ms-touch-action: pan-y;\n  touch-action: pan-y;\n}\n\n.sft__wrapper {\n  position: relative;\n  width: 100%;\n  box-sizing: border-box;\n}\n\n.stf__parent canvas {\n  position: absolute;\n  width: 100%;\n  height: 100%;\n  left: 0;\n  top: 0;\n}\n\n.stf__block {\n  position: absolute;\n  width: 100%;\n  height: 100%;\n  box-sizing: border-box;\n  perspective: 2000px;\n}\n\n.stf__item {\n  display: none;\n  position: absolute;\n  transform-style: preserve-3d;\n}\n\n.stf__outerShadow {\n  position: absolute;\n  left: 0;\n  top: 0;\n}\n\n.stf__innerShadow {\n  position: absolute;\n  left: 0;\n  top: 0;\n}\n\n.stf__hardShadow {\n  position: absolute;\n  left: 0;\n  top: 0;\n}\n\n.stf__hardInnerShadow {\n  position: absolute;\n  left: 0;\n  top: 0;\n}");t.PageFlip=class extends class{constructor(){this.events=new Map}on(t,e){return this.events.has(t)?this.events.get(t).push(e):this.events.set(t,[e]),this}off(t){this.events.delete(t)}trigger(t,e,i=null){if(this.events.has(t))for(const s of this.events.get(t))s({data:i,object:e})}}{constructor(t,e){super(),this.isUserTouch=!1,this.isUserMove=!1,this.setting=null,this.pages=null,this.setting=(new x).getSettings(e),this.block=t}destroy(){this.ui.destroy(),this.block.remove()}update(){this.render.update(),this.pages.show()}loadFromImages(t){this.ui=new u(this.block,this,this.setting);const e=this.ui.getCanvas();this.render=new d(this,this.setting,e),this.flipController=new g(this.render,this),this.pages=new n(this,this.render,t),this.pages.load(),this.render.start(),this.pages.show(this.setting.startPage),setTimeout(()=>{this.ui.update(),this.trigger("init",this,{page:this.setting.startPage,mode:this.render.getOrientation()})},1)}loadFromHTML(t){this.ui=new c(this.block,this,this.setting,t),this.render=new w(this,this.setting,this.ui.getDistElement()),this.flipController=new g(this.render,this),this.pages=new o(this,this.render,this.ui.getDistElement(),t),this.pages.load(),this.render.start(),this.pages.show(this.setting.startPage),setTimeout(()=>{this.ui.update(),this.trigger("init",this,{page:this.setting.startPage,mode:this.render.getOrientation()})},1)}updateFromImages(t){const e=this.pages.getCurrentPageIndex();this.pages.destroy(),this.pages=new n(this,this.render,t),this.pages.load(),this.pages.show(e),this.trigger("update",this,{page:e,mode:this.render.getOrientation()})}updateFromHtml(t){const e=this.pages.getCurrentPageIndex();this.pages.destroy(),this.pages=new o(this,this.render,this.ui.getDistElement(),t),this.pages.load(),this.ui.updateItems(t),this.render.reload(),this.pages.show(e),this.trigger("update",this,{page:e,mode:this.render.getOrientation()})}clear(){this.pages.destroy(),this.ui.clear()}turnToPrevPage(){this.pages.showPrev()}turnToNextPage(){this.pages.showNext()}turnToPage(t){this.pages.show(t)}flipNext(t="top"){this.flipController.flipNext(t)}flipPrev(t="top"){this.flipController.flipPrev(t)}flip(t,e="top"){this.flipController.flipToPage(t,e)}updateState(t){this.trigger("changeState",this,t)}updatePageIndex(t){this.trigger("flip",this,t)}updateOrientation(t){this.ui.setOrientationStyle(t),this.update(),this.trigger("changeOrientation",this,t)}getPageCount(){return this.pages.getPageCount()}getCurrentPageIndex(){return this.pages.getCurrentPageIndex()}getPage(t){return this.pages.getPage(t)}getRender(){return this.render}getFlipController(){return this.flipController}getOrientation(){return this.render.getOrientation()}getBoundsRect(){return this.render.getRect()}getSettings(){return this.setting}getUI(){return this.ui}getState(){return this.flipController.getState()}getPageCollection(){return this.pages}startUserTouch(t){this.mousePosition=t,this.isUserTouch=!0,this.isUserMove=!1}userMove(t,e){this.isUserTouch||e||!this.setting.showPageCorners?this.isUserTouch&&h.GetDistanceBetweenTwoPoint(this.mousePosition,t)>5&&(this.isUserMove=!0,this.flipController.fold(t)):this.flipController.showCorner(t)}userStop(t,e=!1){this.isUserTouch&&(this.isUserTouch=!1,e||(this.isUserMove?this.flipController.stopMove():this.flipController.flip(t)))}},Object.defineProperty(t,"__esModule",{value:!0})}));
+</script>
+<style>
+  :root{ --bg:#fff; --stage:#fff; --fg:#201f1c; --muted:#6b685f; --navy:#201f1c; --tan:#8a867b; --blue:#6b685f; }
+  *{box-sizing:border-box}
+  body{background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    height:100%;margin:0;display:flex;flex-direction:column;overflow:hidden}
+  html{height:100%}
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:14px 20px;padding-top:calc(14px + env(safe-area-inset-top,0px));
+    flex:0 0 auto;
+  }
+  .topbar h1{font-size:15px;font-weight:600;letter-spacing:.02em;margin:0;color:var(--fg)}
+  .topbar .sub{font-size:12px;color:var(--muted);margin-top:2px}
+  .stage{
+    flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;gap:8px;
+    background:var(--stage);position:relative;padding:12px;
+  }
+  /* arrows and book share one flex row, so the arrows never overlap the book */
+  .bookwrap{flex:1 1 0;min-width:0;align-self:stretch;display:flex;align-items:center;justify-content:center;position:relative}
+  #book{
+    touch-action:pan-y;position:relative;z-index:1;
+    transition:width .45s cubic-bezier(.4,0,.2,1), height .45s cubic-bezier(.4,0,.2,1), transform .65s cubic-bezier(.45,0,.25,1);
+  }
+  #book .page{background:#fff;overflow:hidden;box-shadow:0 8px 28px rgba(0,0,0,.22)}
+  #book .page.blank{background:none;box-shadow:none;pointer-events:none}
+  #book .page img{width:100%;height:100%;display:block;object-fit:cover}
+  /* page-turn shadows stay inside the book instead of smearing onto the white backdrop */
+  #book .stf__block{overflow:hidden}
+  .hint{
+    position:relative;z-index:2;flex:0 0 auto;
+    width:44px;height:44px;border-radius:50%;border:none;cursor:pointer;
+    background:rgba(0,0,0,.35);color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;
+    backdrop-filter:blur(2px);
+  }
+  .hint:hover{background:rgba(0,0,0,.44)}
+  .hint:disabled{opacity:.25;cursor:default}
+  @media (max-width:480px){
+    .topbar h1{font-size:13px}
+    .hint{width:36px;height:36px;font-size:15px}
+  }
+  .titles{min-width:0}
+  .topbar h1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+  @media (max-width:560px){ .btn{padding:7px 11px;font-size:12px} .actions{gap:6px} }
+  .btn{flex:0 0 auto;border:1px solid rgba(0,0,0,.18);background:#fff;color:#201f1c;font:inherit;font-size:13px;
+    font-weight:600;padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
+  .btn:hover{background:#f3f2ee}
+  .btn.primary{background:#201f1c;color:#fff;border-color:#201f1c}
+  .btn.primary:hover{background:#3a3833}
+  .btn:disabled{opacity:.5;cursor:default}
+  .btn[hidden]{display:none}
+  .status{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;
+    background:#fff;font-size:14px;color:var(--fg);text-align:center;padding:24px}
+  .status[hidden]{display:none}
+  .dropzone{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
+    background:rgba(255,255,255,.88);backdrop-filter:blur(3px)}
+  .dropzone[hidden]{display:none}
+  .dropzone .dz{border:3px dashed #9c6b2e;border-radius:22px;padding:44px 56px;text-align:center;background:#fff;
+    box-shadow:0 10px 40px rgba(0,0,0,.12);max-width:min(560px,86vw)}
+  .dzt{font-size:22px;font-weight:700;color:#201f1c}
+  .dzs{margin-top:8px;font-size:14px;color:#6b685f}
+  .stage.drag .bookwrap{outline:2px dashed #9c6b2e;outline-offset:-8px;border-radius:12px}
+  /* contrast: a soft shadow behind each visible page. Left and right pages have their own, so a shadow
+     only appears once a page has actually landed (no empty white card while a cover is still turning) */
+  .shade{position:absolute;top:0;height:100%;pointer-events:none;border-radius:2px;opacity:0;
+    box-shadow:0 1px 3px rgba(0,0,0,.26), 0 6px 14px rgba(0,0,0,.14), 0 16px 30px rgba(0,0,0,.09)}
+  /* zoom (desktop only) */
+  #zoomer{position:relative;transform-origin:50% 50%;will-change:transform}
+  .bookwrap.zoomed{cursor:grab;overflow:hidden}
+  .bookwrap.panning{cursor:grabbing}
+  .zoomctl{position:absolute;right:16px;bottom:14px;z-index:6;display:none;align-items:center;gap:2px;
+    background:#fff;border:1px solid rgba(0,0,0,.18);border-radius:999px;padding:3px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+  .zoomctl button{border:none;background:none;font:inherit;font-size:16px;line-height:1;width:30px;height:30px;border-radius:50%;
+    cursor:pointer;color:#201f1c;display:flex;align-items:center;justify-content:center}
+  .zoomctl button:hover:not(:disabled){background:#f0efea}
+  .zoomctl button:disabled{opacity:.3;cursor:default}
+  .zoomctl .zv{min-width:46px;text-align:center;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;color:#201f1c}
+  @media (hover:hover) and (pointer:fine) and (min-width:700px){ .zoomctl{display:flex} }
+  /* how it works */
+  .how{flex:0 0 auto;padding:0 20px 10px}
+  .how[hidden]{display:none}
+  .how .intro{margin:0 0 10px;font-size:13px;line-height:1.5;color:#4a483f;max-width:1000px}
+  .steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .step{border:1px solid rgba(0,0,0,.12);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;background:#fafaf8}
+  .sn{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#9c6b2e}
+  .st{font-size:13px;line-height:1.4;color:#33312b;flex:1}
+  .step .btns{display:flex;gap:8px;flex-wrap:wrap}
+  .upinfo{font-size:12px;color:#2f6b3a;font-weight:600}
+  .stepnote{margin-top:8px;font-size:12px;color:#7a5a1d;background:#fff6e1;border:1px solid #f0dca8;border-radius:8px;padding:6px 10px}
+  .stepnote[hidden],.upinfo[hidden]{display:none}
+  @media (max-width:820px){
+    html,body{height:auto;min-height:100%}
+    body{overflow:auto}
+    .steps{grid-template-columns:1fr}
+    .stage{flex:none;height:min(78vw,460px);min-height:300px}
+  }
+  /* typography: Inter, with every size and gap taken from the golden ratio (phi = 1.618) */
+  :root{ --u:13px; --phi:1.618; --h:calc(var(--u) * var(--phi)); --s:calc(var(--u) / var(--phi)); }
+  @media (max-width:480px){ :root{ --u:12px; } }
+  html,body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:var(--u);line-height:var(--phi);
+    -webkit-font-smoothing:antialiased}
+  .topbar{padding-top:calc(var(--u) + env(safe-area-inset-top,0px));padding-bottom:var(--s)}
+  .topbar h1{font-size:var(--h);line-height:1.2;font-weight:700;letter-spacing:-.015em;margin:0 0 calc(var(--s) / 2)}
+  .topbar .sub{font-size:var(--u);line-height:var(--phi);margin:0;color:#6b685f}
+  .how{padding-bottom:var(--u)}
+  .steps{gap:var(--u)}
+  .step{padding:var(--u) calc(var(--u) * var(--phi));gap:var(--s)}
+  .sn{font-size:var(--h);line-height:1.2;font-weight:700;letter-spacing:-.015em;text-transform:none;color:#9c6b2e;margin:0}
+  .st{font-size:var(--u);line-height:var(--phi);color:#33312b}
+  .step .btns{margin-top:calc(var(--s) / 2)}
+  .btn{font-family:inherit;font-size:var(--u);font-weight:600;letter-spacing:-.005em}
+  .upinfo,.stepnote{font-size:var(--u);line-height:var(--phi)}
+  .status{font-size:var(--u)}
+  .dzt{font-size:var(--h);line-height:1.2;font-weight:700}
+  .dzs{font-size:var(--u);line-height:var(--phi)}
+  .zoomctl .zv{font-size:var(--u)}
+  /* square corners everywhere, and no red / rust accents: neutral ink instead */
+  .btn,.zoomctl{border-radius:999px}
+  .hint,.zoomctl button{border-radius:50%}
+  .sn{color:#201f1c}
+  .dropzone .dz{border-color:#201f1c}
+  .stage.drag .bookwrap{outline-color:#201f1c}
+  .upinfo{color:#201f1c}
+  .stepnote{color:#4a483f;background:#f3f2ee;border-color:#d9d6cd}
+  /* quick customise */
+  .qgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s) var(--u)}
+  .qgrid label{display:flex;flex-direction:column;gap:calc(var(--s) / 2);font-size:var(--u);line-height:var(--phi);color:#4a483f;font-weight:500}
+  .qgrid input[type=text]{font:inherit;font-size:var(--u);padding:calc(var(--s) * .9) var(--s);border:1px solid rgba(0,0,0,.22);border-radius:8px;background:#fff;color:#201f1c;min-width:0}
+  .qgrid input[type=text]:focus{outline:2px solid #201f1c;outline-offset:1px}
+  .qlogo{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s) var(--u)}
+  .qhint{font-size:var(--u);line-height:var(--phi);color:#6b685f}
+  .qchk{display:flex;align-items:center;gap:var(--s);font-size:var(--u);color:#4a483f;cursor:pointer}
+  @media (max-width:820px){ .qgrid{grid-template-columns:1fr} }
+  /* with the form open the page scrolls, so the flipbook keeps a decent size below it */
+  /* two cards in the golden ratio: customise (wide) and download */
+  .steps{grid-template-columns:minmax(0,1.618fr) minmax(0,1fr);align-items:stretch}
+  .step.custom{gap:var(--u)}
+  .step:not(.custom) .st{flex:0 0 auto}
+  .step:not(.custom) .btns{margin-top:var(--s)}
+  .step.custom .sn{margin-bottom:0}
+  .step.custom .btns{align-items:center}
+  .qstatus{font-size:var(--u);line-height:var(--phi);font-weight:600;color:#201f1c}
+  .qstatus[hidden]{display:none}
+  @media (max-height:820px){
+    html,body{height:auto;min-height:100%}
+    body{overflow-y:auto}
+    .stage{flex:none;height:max(62vh,380px)}
+  }
+  @media (max-width:820px){ .steps{grid-template-columns:1fr} }
+
+  /* include / exclude pages */
+  .step.include{grid-column:1/-1;gap:var(--u)}
+  #custBody{padding-top:var(--u)}
+  .custhd{padding:var(--s) 0}
+  .custhd .sn{flex:0 0 auto}
+  .custhd .inccount{flex:1 1 auto}
+  .inchd{display:flex;align-items:center;gap:var(--u);width:100%;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+  .inchd .sn{flex:1 1 auto}
+  .inchd .inccount{font-weight:500;color:#6b685f}
+  .chev{font-size:calc(var(--h) * 1.2);line-height:1;transition:transform .25s;transform:rotate(90deg)}
+  .inchd[aria-expanded=true] .chev{transform:rotate(-90deg)}
+  .incbody{display:flex;flex-direction:column;gap:var(--u)}
+  .incbody[hidden]{display:none}
+  .inchead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--s) var(--u)}
+  .inccount{font-size:var(--u);font-weight:600;color:#201f1c}
+  .inclinks{display:flex;gap:var(--s);flex-wrap:wrap}
+  .inclinks .btn{padding:5px 12px}
+  .incgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--u)}
+  .inc{position:relative;display:flex;flex-direction:column;gap:var(--s);padding:var(--s);text-align:left;font:inherit;color:#201f1c;
+    background:#fff;border:2px solid #201f1c;border-radius:12px;cursor:pointer;transition:border-color .2s,background .2s,transform .15s}
+  .inc:hover{transform:translateY(-1px)}
+  .inc:focus-visible{outline:2px solid #201f1c;outline-offset:2px}
+  .inc .th{position:relative;display:block;aspect-ratio:1.4142;border-radius:8px;overflow:hidden;background:#eceae4}
+  .inc .th img{width:100%;height:100%;object-fit:cover;display:block;transition:filter .2s,opacity .2s}
+  .inc .tick{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:#201f1c;color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1;font-weight:700;border:2px solid #fff;transition:background .2s}
+  .inc .nm{font-weight:700;font-size:var(--u);line-height:1.2;letter-spacing:-.005em}
+  .inc .tg{font-size:var(--s);font-size:calc(var(--u) * .85);color:#6b685f;line-height:1.3}
+  .inc.off{border-color:rgba(0,0,0,.18);background:#f6f5f1}
+  .inc.off .th img{filter:grayscale(1);opacity:.35}
+  .inc.off .tick{background:#fff;color:transparent;border-color:rgba(0,0,0,.3)}
+  .inc.off .nm{color:#8a867b;text-decoration:line-through}
+  .incfixed{font-size:calc(var(--u) * .9);color:#6b685f}
+
+  /* three numbered steps, each one a clearly-marked dropdown */
+  .how{display:flex;flex-direction:column;gap:var(--s)}
+  .acc{border:1.5px solid rgba(0,0,0,.2);border-radius:12px;background:#fff;overflow:hidden;transition:border-color .2s,box-shadow .2s}
+  .acc:has(.acchd[aria-expanded=true]){border-color:#201f1c}
+  .acchd{display:flex;align-items:center;gap:var(--u);width:100%;padding:var(--s) calc(var(--u) * var(--phi));border:0;background:#fff;font:inherit;color:#201f1c;text-align:left;cursor:pointer}
+  .acchd:hover{background:#f6f5f1}
+  .acchd:focus-visible{outline:2px solid #201f1c;outline-offset:-2px}
+  .acchd .stepno{flex:0 0 auto;background:#201f1c;color:#fff;border-radius:999px;padding:2px calc(var(--u) * .9);font-size:calc(var(--u) * .85);font-weight:700;letter-spacing:.02em;text-transform:uppercase;line-height:1.6}
+  .acchd .sn{flex:0 1 auto;margin:0}
+  .acchd .accsub{flex:1 1 auto;min-width:0;color:#6b685f;font-size:var(--u);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .acchd .accact{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;border:1.5px solid #201f1c;border-radius:999px;padding:3px 6px 3px 14px;font-size:var(--u);font-weight:600}
+  .acchd .accact .chev{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#201f1c;color:#fff;font-size:18px;line-height:1;transform:rotate(90deg);transition:transform .25s;padding-bottom:2px}
+  .acchd[aria-expanded=true] .accact .chev{transform:rotate(-90deg)}
+  .acchd .t-close{display:none}
+  .acchd[aria-expanded=true] .t-open{display:none}
+  .acchd[aria-expanded=true] .t-close{display:inline}
+  .accbody{padding:var(--u) calc(var(--u) * var(--phi)) calc(var(--u) * var(--phi));border-top:1px solid rgba(0,0,0,.12);display:flex;flex-direction:column;gap:var(--u)}
+  .accbody[hidden]{display:none}
+  .accbody .btns{display:flex;flex-wrap:wrap;gap:var(--s)}
+  @media (max-width:640px){ .acchd .accsub{display:none} .acchd .sn{flex:1 1 auto} .acchd{padding:var(--s) var(--u)} }
+
+  /* the three steps are a compact row of tabs; the open one drops down OVER the flipbook so the book never shrinks */
+  html,body{height:100%;min-height:0}
+  body{height:100dvh;overflow:hidden}
+  .stage{flex:1 1 auto;height:auto;min-height:0}
+  .how{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s);padding:0 20px var(--s);z-index:20}
+  .acc{overflow:visible;position:static}
+  .acchd{padding:var(--s) var(--u);border-radius:12px;gap:var(--s)}
+  .acchd .accsub{display:none}
+  .acchd .sn{flex:1 1 auto;min-width:0;font-size:var(--u);line-height:1.25}
+  .acchd .sn .short{display:none}
+  .acchd .accact{padding:2px 4px 2px 12px}
+  .acc:has(.acchd[aria-expanded=true]) .acchd{background:#201f1c;color:#fff;border-radius:12px}
+  .acc:has(.acchd[aria-expanded=true]) .acchd .sn{color:#fff}
+  .acc:has(.acchd[aria-expanded=true]) .acchd .stepno,.acc:has(.acchd[aria-expanded=true]) .acchd:hover .stepno{background:#fff;color:#201f1c}
+  .acc:has(.acchd[aria-expanded=true]) .acchd .accact{border-color:#fff}
+  .acc:has(.acchd[aria-expanded=true]) .acchd .accact .chev{background:#fff;color:#201f1c}
+  .accbody{position:absolute;left:20px;right:20px;top:calc(100% - var(--s) + 6px);z-index:30;background:#fff;border:1.5px solid #201f1c;border-radius:12px;
+    box-shadow:0 20px 50px rgba(0,0,0,.28);max-height:calc(100dvh - 150px);overflow:auto}
+  .accbody[hidden]{display:none}
+  .incgrid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:var(--s)}
+  .inc .tg{display:none}
+  @media (max-width:900px){ .acchd .accact{padding:2px;border-color:transparent} .acchd .accact .t-open,.acchd .accact .t-close{display:none!important} }
+  @media (max-width:640px){
+    .how{padding:0 12px 6px;gap:6px}
+    .acchd{padding:6px 8px;gap:6px}
+    .acchd .stepno .sw{display:none}
+    .acchd .stepno{padding:1px 8px}
+    .acchd .sn .full{display:none} .acchd .sn .short{display:inline}
+    .acchd .accact{display:none}
+    .accbody{left:12px;right:12px;max-height:calc(100dvh - 120px);padding:var(--u)}
+    .stage{min-height:0}
+  }
+
+  /* look taken from the reference: off-white page, navy squares, tan step labels, uppercase titles */
+  body,.stage{background:var(--bg)}
+  .topbar h1{color:var(--navy)}
+  .how{gap:var(--u)}
+  .acc{background:none;border:0}
+  .acc:has(.acchd[aria-expanded=true]){border:0}
+  .acchd{background:none;border-radius:0;padding:4px 0;gap:var(--u);align-items:center}
+  .acchd:hover{background:none}
+  .acchd:hover .stepno{background:#3a3833}
+  .acchd .stepno{flex:0 0 auto;width:calc(var(--u) * 3.4);height:calc(var(--u) * 3.4);display:flex;align-items:center;justify-content:center;
+    border-radius:0;padding:0;background:var(--navy);color:var(--tan);font-size:calc(var(--u) * 1.5);font-weight:700;letter-spacing:0;text-transform:none;line-height:1}
+  .acchd .acctxt{display:flex;flex-direction:column;min-width:0;flex:1 1 auto;gap:0}
+  .acchd .steplbl{font-size:calc(var(--u) * .8);font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--tan);line-height:1.4}
+  .acchd .sn{font-size:calc(var(--u) * 1.15);font-weight:800;text-transform:uppercase;letter-spacing:.01em;color:var(--navy);line-height:1.2}
+  .acchd .accsub{display:block;font-size:calc(var(--u) * .92);font-weight:400;color:var(--blue);white-space:normal;line-height:1.35}
+  .acchd .accact{border:1.5px solid var(--navy);color:var(--navy);align-self:center}
+  .acchd .accact .chev{background:var(--navy);color:#fff}
+  .acc:has(.acchd[aria-expanded=true]) .acchd{background:none;color:var(--navy)}
+  .acc:has(.acchd[aria-expanded=true]) .acchd .stepno{background:var(--tan);color:var(--navy)}
+  .acc:has(.acchd[aria-expanded=true]) .acchd .sn{color:var(--navy)}
+  .acc:has(.acchd[aria-expanded=true]) .acchd .accact{border-color:var(--navy)}
+  .acc:has(.acchd[aria-expanded=true]) .acchd .accact .chev{background:var(--navy);color:#fff}
+  .accbody{background:#fff;border:1.5px solid var(--navy);top:calc(100% + 4px)}
+  .dllist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+  .dllist li{position:relative;padding-left:18px;font-weight:700;color:var(--navy)}
+  .dllist li::before{content:"";position:absolute;left:3px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--tan)}
+  .accbody .st,.qgrid label,.qhint{color:var(--blue)}
+  .btn.primary{background:var(--navy);border-color:var(--navy)}
+  @media (max-width:900px){ .acchd .accact{border-color:transparent} .acchd .accsub{display:none} }
+  @media (max-width:640px){
+    .acchd{gap:8px}
+    .acchd .stepno{width:30px;height:30px;font-size:16px}
+    .acchd .steplbl{display:none}
+    .acchd .acctxt{flex:1 1 auto}
+    .acchd .sn{font-size:12px}
+  }
+
+  /* each step is one box: number, text and the open/close arrow all live inside it */
+  .acchd{background:#fff;border:1.5px solid rgba(31,43,58,.28);border-radius:12px;padding:var(--s) var(--u);gap:var(--u);transition:border-color .2s,box-shadow .2s,background .2s}
+  .acchd:hover{background:#fff;border-color:var(--navy)}
+  .acc:has(.acchd[aria-expanded=true]) .acchd{background:#fff;border-color:var(--navy);box-shadow:0 0 0 1px var(--navy)}
+  .acchd .accact,.acc:has(.acchd[aria-expanded=true]) .acchd .accact{border:0;padding:0;background:none;gap:0;margin-left:auto}
+  .acchd .accact .t-open,.acchd .accact .t-close{display:none!important}
+  .acchd .accact .chev,.acc:has(.acchd[aria-expanded=true]) .acchd .accact .chev{width:auto;height:auto;background:none;color:var(--navy);border-radius:0;font-size:calc(var(--u) * 2);font-weight:400;padding:0 2px;transform:rotate(90deg)}
+  .acc:has(.acchd[aria-expanded=true]) .acchd .accact .chev{transform:rotate(-90deg)}
+  @media (max-width:900px){ .acchd .accact{display:inline-flex} }
+  @media (max-width:640px){ .acchd{padding:6px 8px} .acchd .accact{display:inline-flex} .acchd .accact .chev{font-size:20px} }
+  .how{align-items:stretch}
+  .acc{display:flex}
+  .acchd{height:100%}
+
+  /* minimalist steps: plain numbers, thin lines, black and grey only */
+  .acchd .stepno{width:calc(var(--u) * 2.2);height:calc(var(--u) * 2.2);border-radius:0;background:none;color:var(--navy);border:1.5px solid rgba(32,31,28,.3);font-size:var(--u);font-weight:600}
+  .acchd:hover .stepno{background:none;border-color:var(--navy)}
+  .acc:has(.acchd[aria-expanded=true]) .acchd .stepno{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .acchd .steplbl{color:var(--muted);letter-spacing:.12em;font-weight:600}
+  .acchd .sn{text-transform:none;font-weight:700;font-size:calc(var(--u) * 1.1);letter-spacing:-.005em}
+  .acchd .accsub{color:var(--muted)}
+  .acchd{border:1px solid rgba(32,31,28,.18)}
+  .acc:has(.acchd[aria-expanded=true]) .acchd{box-shadow:none;border-color:var(--navy)}
+  .dllist li::before{background:var(--navy)}
+
+  /* steps styled after the email: warm off-white rows, big thin tan numerals, light uppercase titles */
+  .acchd{background:#faf8f4;border:1px solid #e6e0d4;border-radius:12px;padding:calc(var(--u) * .9) calc(var(--u) * 1.4);gap:calc(var(--u) * 1.4)}
+  .acchd:hover{background:#faf8f4;border-color:#c9a27e}
+  .acc:has(.acchd[aria-expanded=true]) .acchd{background:#faf8f4;border-color:#c9a27e;box-shadow:none}
+  .acchd .stepno,.acchd:hover .stepno,.acc:has(.acchd[aria-expanded=true]) .acchd .stepno{width:auto;height:auto;min-width:calc(var(--u) * 1.6);border:0;border-radius:0;background:none;color:#c9a27e;
+    font-size:calc(var(--u) * 3.6);font-weight:200;line-height:1;justify-content:flex-start;letter-spacing:-.02em}
+  .acchd .steplbl{display:none}
+  .acchd .sn{text-transform:uppercase;font-weight:400;letter-spacing:.07em;font-size:calc(var(--u) * 1.15);line-height:1.3;color:#201f1c}
+  .acchd .accsub{color:#4b5d78;font-size:calc(var(--u) * .92);margin-top:2px}
+  .acchd .accact .chev{color:#201f1c}
+  .accbody{background:#faf8f4;border:1px solid #c9a27e}
+  .accbody .st,.qgrid label,.qhint{color:#4b5d78}
+  .dllist li::before{background:#c9a27e}
+  .dllist li{font-weight:600}
+  .accbody .btn:not(.primary){background:#fff}
+  @media (max-width:640px){
+    .acchd{padding:6px 8px;gap:8px}
+    .acchd .stepno,.acchd:hover .stepno,.acc:has(.acchd[aria-expanded=true]) .acchd .stepno{font-size:26px;min-width:18px}
+    .acchd .sn{font-size:11px;letter-spacing:.04em}
+  }
+
+  /* replace a design */
+  .dsec{display:flex;flex-direction:column;gap:var(--s);border-top:1px solid rgba(0,0,0,.12);padding-top:var(--u)}
+  .dhead{font-weight:700;font-size:calc(var(--u) * 1.1);text-transform:uppercase;letter-spacing:.07em;color:#201f1c}
+  .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:var(--u)}
+  .dslot{display:flex;flex-direction:column;gap:4px;padding:var(--s);background:#fff;border:1px solid rgba(0,0,0,.18);border-radius:12px}
+  .dslot.on{border-color:#201f1c}
+  .dslot canvas{width:100%;height:auto;aspect-ratio:1.226;border-radius:6px;border:1px solid rgba(0,0,0,.1);background:#fff;display:block}
+  .dtitle{font-weight:700;font-size:var(--u)}
+  .dname{font-size:calc(var(--u) * .85);color:#6b685f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dbtns{display:flex;gap:6px;flex-wrap:wrap}
+  .dbtns .btn{padding:4px 12px}
+  .dbtns .btn[hidden]{display:none}
+
+  .dslot.off{background:#f6f5f1;border-color:rgba(0,0,0,.14)}
+  .dslot.off canvas{filter:grayscale(1);opacity:.35}
+  .dslot.off .dtitle{color:#8a867b;text-decoration:line-through}
+  .dbtns .btn:disabled{opacity:.4;cursor:default}
+
+  /* viewer chrome in the style of the Workwear flipbook, in white: logo header, page counter footer, all-pages overview */
+  body{background:#fff;color:#201f1c}
+  .site-header{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 20px;border-bottom:1px solid #ece9e2;background:#fff}
+  .site-header .brand{display:flex;align-items:center;gap:16px;min-width:0}
+  .site-header .logo{height:26px;width:auto;display:block}
+  .site-header .ptitle{font-size:13px;color:#6b685f;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:16px;border-left:1px solid #dcd9d2}
+  .hbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .pill{font:inherit;font-size:13px;font-weight:600;color:#201f1c;background:#fff;border:1px solid #cfccc4;border-radius:999px;padding:8px 16px;cursor:pointer;text-decoration:none;white-space:nowrap;line-height:1.2}
+  .pill:hover{background:#f4f3ef;border-color:#201f1c}
+  .pill:focus-visible{outline:2px solid #201f1c;outline-offset:2px}
+  .site-footer{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:11px 20px;border-top:1px solid #ece9e2;background:#fff;font-size:13px;color:#201f1c}
+  .site-footer .fl{display:flex;align-items:center;gap:26px}
+  .site-footer .pageno{font-weight:700}
+  .site-footer .fr{display:flex;align-items:center;gap:22px}
+  .site-footer a{color:#201f1c;text-decoration:none}
+  .site-footer a:hover{text-decoration:underline}
+  .linkbtn{font:inherit;font-size:13px;color:#6b685f;background:none;border:0;border-bottom:1px solid #b9b6ad;padding:0 0 1px;cursor:pointer}
+  .linkbtn:hover{color:#201f1c;border-color:#201f1c}
+  .allpages{position:fixed;inset:0;z-index:100;background:#fff;display:flex;flex-direction:column}
+  .allpages[hidden]{display:none}
+  .apbar{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid #ece9e2}
+  .aptitle{font-size:15px;font-weight:700}
+  .apgrid{flex:1 1 auto;overflow:auto;padding:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px;align-content:start}
+  .apitem{display:flex;flex-direction:column;gap:8px;background:none;border:0;padding:0;cursor:pointer;font:inherit;color:#201f1c;text-align:left}
+  .apitem img{width:100%;height:auto;display:block;border:1px solid #e1ded7;border-radius:4px;box-shadow:0 3px 10px rgba(0,0,0,.08);background:#f4f3ef;transition:box-shadow .15s,transform .15s}
+  .apitem:hover img,.apitem:focus-visible img{box-shadow:0 6px 18px rgba(0,0,0,.18);transform:translateY(-2px)}
+  .apitem:focus-visible{outline:2px solid #201f1c;outline-offset:4px}
+  .apitem span{font-size:12px;color:#6b685f}
+  @media (max-width:760px){
+    .site-header{padding:10px 12px} .site-header .ptitle{display:none} .site-header .logo{height:22px}
+    .site-header .site-only{display:none}
+    .site-footer{padding:9px 12px;gap:6px 12px;font-size:12px} .site-footer .fl{gap:14px} .site-footer .fr{gap:12px}
+    .apgrid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));padding:12px;gap:12px}
+  }
+
+  /* thumbnail strip (like the Workwear flipbook): sits between the book and the footer */
+  .thumbs{flex:0 0 auto;display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:10px 20px;border-top:1px solid #ece9e2;background:#fafaf8;height:112px;align-items:center;scrollbar-width:thin}
+  .thumbs[hidden]{display:none}
+  .thumbs .tb{flex:0 0 auto;padding:0;border:2px solid transparent;border-radius:4px;background:none;cursor:pointer;height:90px;opacity:.75;transition:opacity .15s,border-color .15s}
+  .thumbs .tb img{height:100%;width:auto;display:block;border-radius:2px;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+  .thumbs .tb:hover{opacity:1}
+  .thumbs .tb.on{border-color:#201f1c;opacity:1}
+  .thumbs .tb:focus-visible{outline:2px solid #201f1c;outline-offset:2px}
+
+  /* the three steps: slim pill tabs under the header, same look as the header buttons */
+  .how{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 20px;background:#fff;border-bottom:1px solid #ece9e2;position:relative;z-index:20}
+  .acc{background:none;border:0;display:block;position:static}
+  .acchd,.acchd:hover{height:auto;background:#fff;border:1px solid #cfccc4;border-radius:999px;padding:5px 14px 5px 6px;gap:8px;box-shadow:none;align-items:center}
+  .acchd:hover{border-color:#201f1c;background:#f4f3ef}
+  .acchd .acctxt{flex:0 1 auto;display:flex;flex-direction:row;align-items:center}
+  .acchd .steplbl,.acchd .accsub,.acchd .accact .t-open,.acchd .accact .t-close,.acchd .sn .full{display:none!important}
+  .acchd .sn .short{display:inline!important}
+  .acchd .sn{font-size:13px;font-weight:600;text-transform:none;letter-spacing:0;color:#201f1c;line-height:1.2;white-space:nowrap}
+  .acchd .stepno,.acchd:hover .stepno{width:22px;height:22px;min-width:22px;border-radius:50%;background:#f1f0ec;color:#201f1c;border:0;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0;line-height:1;letter-spacing:0}
+  .acchd .accact{border:0;padding:0;margin:0;background:none}
+  .acchd .accact .chev{width:auto;height:auto;background:none;color:#201f1c;font-size:15px;padding:0;margin-left:0;transform:rotate(90deg)}
+  .acc:has(.acchd[aria-expanded=true]) .acchd{background:#201f1c;border-color:#201f1c}
+  .acc:has(.acchd[aria-expanded=true]) .acchd .sn,.acc:has(.acchd[aria-expanded=true]) .acchd .accact .chev{color:#fff}
+  .acc:has(.acchd[aria-expanded=true]) .acchd .stepno,.acc:has(.acchd[aria-expanded=true]) .acchd:hover .stepno{background:#fff;color:#201f1c;width:22px;height:22px;min-width:22px;font-size:12px;font-weight:700;border-radius:50%;line-height:1;letter-spacing:0;justify-content:center}
+  .acc:has(.acchd[aria-expanded=true]) .acchd .accact .chev{transform:rotate(-90deg)}
+  .accbody{left:20px;right:20px;top:calc(100% + 6px);background:#fff;border:1px solid #cfccc4;border-radius:14px;box-shadow:0 18px 44px rgba(0,0,0,.18);padding:20px;max-height:calc(100dvh - 190px)}
+  .accbody .st,.qgrid label,.qhint,.inc .tg,.dname{color:#6b685f}
+  .dllist li{color:#201f1c}
+  .dllist li::before{background:#201f1c}
+  .dslot.on,.inc{border-color:#201f1c}
+  @media (max-width:640px){
+    .how{padding:8px 12px;gap:6px}
+    .accbody{left:12px;right:12px;padding:14px;max-height:calc(100dvh - 170px)}
+    .acchd .sn{font-size:12px}
+    .thumbs{padding:8px 12px;height:96px} .thumbs .tb{height:76px}
+  }
+</style>
+
+<header class="site-header">
+  <div class="brand">
+    <img class="logo" alt="Cottonridge" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtAAAACiCAYAAABoIvp/AABin0lEQVR42u29eXyd110m/jzf8155j5M4ji3pSnIcN2mdtpSGQlvacQcYKAN0WNoy0GnZGbZShn0GmLJvA3RYhqUzhQFKaSnrAL+hZSh1S6EtGNo0TZPGcSJZix3FTuwktiW95/v8/njfK1/LsiXd+17p3qvzfHgTGkl3Ocv3POe7PF+ifRCAAXAAKv+bDQ8P3w7gkMi7ABwy4BYAz3FojGZbQMBdgPs8jScAftyExwAczxXuy7fkDz722q9/CD/yI36d9+l2WPm5Y+M/HDx4cPf8/PydJA9Ieh7JW919xBGeTYb9IozKAQoAnqbwoFGfcMcT7n4fgE+6+ydPnz79yApz0AkQmxtKY3HVOKzLvgFevuXW4Y/dGciDcnwKgGFQtxrwXCNGAGYkIQnuPmfkCZD3AXgM7g8txPgJMzs+MzNzHEDe9F5hA20Ke3DO2CWfiS38Ppv+TkuebgC7aN7ZXWfoEQBHu3HOquZOGB4erkt6JoA7SD4b0o00OwzgEIAdDgIIEBShOAnhXhmm4ThJxY+Z2Ylt27Y9cPz48bkusHN9fU62++VC8yE3Ojp6eCHGryD5ryHdAWIvSAQaIJWrXgCJRQItwczKnVJ8nNwBN85K/smQ4z3AtrfNzDx4f9PchysP1+4mznv27Nm1devWzyP5CkmfTnJE0vYQAgDAIbgIiBAb3FkAVb4QQZZWw12STou838z+1vP87dPT05/sEkKQkFDFgRIBYGzsyNY8P/4iKXy5We2FOS4dMNpuY4DgkBxQ8QcA0CDQkkArrEnx3wCXw6POmOEhkR8I5NtOnjz5z+VeAYCsfN+0bzYfwjKkOqG7kTXNlffg57fmtTZ48OAoLy28MgR8LoBnC9gv90BaadsASSVfMEA1iBFkBEs+BRcUHTSeA/AwyL938m0zExMfanIaJDvXBQR6cfLvvvvu2syjj36lxP9A6GVmIWtMdPnvKzzT13jP5k1AAEYUi4Ik8lxzkN4favid/Xv3vv3YsWMLTd4E71YCMDQ09qkwfRWgV5B2G0nIBZbDERuXAJZnvZYdm6vGj2SxaQDEGOcIvpfQ26amDr4NOJo3/a5XuNl9eHj0VQ59LYGLgOzKb67LQ6DVLThV/POOvDYZAe4E/M+mJyd/FQDuvPPOXU89deFNJPa5kANiVRtRXTtmFCCSjCS+9+TJkw9VvMYWL8UHDhwYy+FfFSNfZdCzAwGJcAiLZ0gLNqVBsknC3SHpH6T4h1tqtd8cHx9/ogP75lpTrbGxsa157r/qxF5WtIaWN+hGKf+e8pLd6ndjOZ42VK//pMDnUrh0lQ1Y1eeiSGRynM5q9t3luHOVB7oB8KGhoTtg/NnyhUUnV3K3ijwPaZa086QWHPg4Y7h/+/Zs5vjx4+eXIWe+jmdLABAHR0a+g9Lng3gKUmhvSdCN2mpmvzoxMfEXa5j7ACAODw9/GRi+UdTTcBlgAON62niCNgdiFuAZAXMZ7X4z3Xvx4sXJ06dPP70BEdiqtugibxmsj30x4a8F+LlmtrPgTV7yJwiQlyOyaMOu3JJXXPqWtXM0/hOhdxjwlomJicfX084Njwz/mDs+jbCLa7EX3X0uUnIPZjjLdg660dHRV83H+P1m9nzCGoQ5bzrU2GboSQBcUkYSZoRHHSPiT09NTf1hl3mjFxfk0NDQnSJfT4ZvMLOB0ivWMMhm5dhEYnkOurqxaRiLrHFLlfyYBf7C5Pj475c/q2psCqM6MvajpP1QY4Nfnl4vP3w55dcx/Lzyr5YdRFzj58vFX9fy8+u9dvPPl/6tmSHGhd+dnjz5unJ+95Dhk1nIbs6lyizqar5XJ8dspdduvML8vH/G6dOTH67ICC9+vP379++1LPtmJ14fgt0CFyQJsli1TQGQmZXeaffjoH4JMb5lZmbmQodtCgHozj17dj25dftJC9nuYj9x5RNjlUboijcjEGP8qqmpk7/TxvdaJNCD9fo/B6t9ita47psnjgDymD9eq4XD4+Pjp1og0C9mFj7QeEWKpQ+iaTFe4wQsInmFp8JdkPAQoQ8L+JBl9qFttdq/NIW+7TpbozocQYajyIfr9T+wWniVx/IDr51vNI23IxCI7t8zOTn5c2uY+wxAPjQ6+sbMsh/26OXwCaCv2ca3Y4cvR2eFYISZwaNDuT/g8A+a4QNh27YPTBw/fl+PRGAX52BodPSzPep7gtnnNZa/pLiCU6AlO9fgTnkeHyb187UQ3jI+Pn5pPezcYH3470MILyooQ/MJy545F5f9uSIkv5C1sgDGxvYdiDH7xej+CjJALgclACYia5EUXmv8jKQAeJ5HmtndYPbOoZHRP/EF+0+nTj0y3gUkOgCIR4Ds+Mjw64Xwgwa7WXK4e2y6GVpFCYlsDjtK7qVn+m45fm9oZPR1yvkdMzPj92NJqAjt7co5yGO50cPli3T58uIVb9VsY5vXgZacmJfTVq50GS738+a/VdN7XO/nq31tX/K35evlFDKAF5oItQCcj/Ld5cVo1SedrnFput7nXs8xu85rl7+m3Mzyqi+dw6PDr5T43xh4gC7EGKOBjX2TXW0WWlrSbPbSuMsByMwOAfglZfYNw2Njb5gaH//b9qnsCgbDTCTPS77TJQdhVJnitgq7ea115FceTRFgIPmsCk/Fp1TYgHLdXzkfuo5TQIvriCR4/uLFiy2NrZnlLsViqIrIiC7TvKuLFZo/w+U1X0TzjLcb7XZJXxHzGC9E3VsfPfDH8Pwtk5OTU+tMyi64FF3KAWZUO7xdHovvONfSX0fNRcUoIQIK7dj4du0wAeTuMBcJGIPdmdHuBPBVmlu4MDhU/2Du+vWM/pflBXg9PKwtcYTR0dGbctfPUPzaEBhccEAqszVDxV5uaxCEPHeZ2W0EfiXKvr5er79hcnLyfZ22cwCfllSuIw/XStHv9nNxyXsLEgGcy9aamjBYr39JFH8VwfZ7zL20SCZ2POwRyhxHL0MUX2I1fXp9bOz1k+Pjf1IlUWxlY+zbt+/AgwMDvxbMXh6jIHjDaxaWy8moemwaGwWAaPw8ZfHvBuv175uZnHzLkqtfGzZZBBmW5A2ueLgvV9HCa7iddJ3copU+/Gp/zrX9fenJv8odFFSMAZvX/7WIz2rGpN3PzTZfe4X5UIOtAAusijzv2bNn15ZtO3+e8G9QURcRy0tzuMKqXeVcqYzAX9435HPg+qvB4ZGfmZk6+V87fRBLCGRjDa3O3biSnb1qLZBBrsNVmR4BxqZ138IaFwm6WicLutIOSe146yT3MgRAMAD8FACfkouv3zc4/M7M8KapqakH14OUNY2t2iVTKhIDDWz5ZG520oRWbXxVdphlEVB5TXOoiObKtZ20z6pl+CyPuHeoXv/16cnbf6NMZewWb3QAEEdGRl7iwpstZM/yGCUpNq3jTsIa3Km4AvnzBHvX0NDIj09Pn/yJZXhmxZH55TiDeuZcvMaPCSDYGjZT3D809F2k/aHL9seoSAQjaeSVmZLNT6VMscjrMQAmKQbjMFzvHB4e/varnS9Yr0KGODg4+pmhtvU9ZHh5HpU3GUAuDSUsvbFXPFYGIMg9GrnHjP9rcGT4vzUZkTbHx4swXvmIjqL2kdAyTtjrfbdmq3atn18riqElf7vSz1t97ettzngdgtP8XG9Mqvzc7Y7ZaubDyzlHrZIDxfcfODC2dfuOd5nxG6IYJXpRXm6ErOSUduX9r2qj0rxvJJcwEIw/NDg4+M5Dhw7d0Ei7qvoNZwGIEaCDbATwVNk68sZulQDw8KFDh7ZUYQPCdezZamxa8dkcCu0FDKnlo9zimrPJGxGOUEQ65V7Yz1tCln0zaP9Ur9d/cHBwcHs5rNUTnqNHmq6phu4QLmjYd224jV/m5405MxByKEpyC+HZNP7K8OiJ/1c/cOBIk5nmRpPnwXr9NVF8l2DPymPMvbjehA7Zs+vaOXePkrYy2I8P1uu/Va/Xt5XDXbmdYyy8S80eVpn3zbloqz3sBkeGfyzUsp9bvAESYXFjkeuuYUIWB14R0bNfrNfrb+yYgbv2uOR7B/d+HoL+CobbXB5BZIsyIyuQrM6BwQu9jhgsfPfgaP23cQRZBTmkK3jHuLKHbIXv3s7PO/Xa17vhtvueq/LodPGYte6Nuf0uy/Uemr0oyvNluNl1fGveSSItSXkty1558eLFv9y3b9+tnSLRy54g1/CNrGUdqdmfIYHEgYWFhds6ZZJX89k6Z/N43YtGi0XgofRNR0k3mNmPmdlfDw4OPrMkZaHbBbIa4+F9auObHpZcxBxyERHEkbgw/+6h0fobm/P3N4o87x8a+WbCfhfEdpecZMb1sWfX+1xy9zxY9tWS3l6S6HVzQsp8WSLdDef9SlyAayDQxe1pePg/G+0H5e7LV4NyVcKbHTrwIHkk+cPDw8Pfv04GrlGp/FlZqP0BiJ2X84LR+W+92rEhzKPngfa64RMjb9ZlQ9KBD7e62V7J297Ozzv12lwH69upMen0mLWwX+PQ0G13ROV/YsaDnnsELAO6qko+c3keQnjJllrtjw4ePLi744eLCu8jxbbGe8l8UUAkkS0s+MvW4DRp5z3XYx1dYXPaHbNrBzwZCCjmeW5mL85C+LuRoaEv6vwZ0/750Rhv24DPtp72qqE20RSdDoIizQZI/vBwvf7HBw/etHtdLsHLcIShev1rjPxVSY0SAdtwA1eMFUlm7jEPIbzCgLcfOXIk6zbt5o0471fiAqsl0AYg7h8e/g8M/Em5YuFZXTq4189J7OS9qliToEBzwWnhpwYHB7+ywwbOynymu0S+nQw3QEvfb0k4diNWXiM8QGYePafZ1wzX6z9Vjo215xdhi5lFSF1DsGll4w2A33Tw4G5Z/gc0PMPdcxBhSYbsKvrXcB3m3LI8eo4QXjI3v/DWV71qMSWL633pbPMdBBIkXlDFcl7e2msDeitonXYnCVrmrihyj1v4k6GRkVd37oxRF1mdHrTxRVgwAJRHRYbw7+bmd/35bbfdtm8dSXSDI3wuLfwvEQJ5dfqU1iUcvdIcZ+7KZfaK48cf+qXKvfVcxmZUGDLakOW1CgJtALxerz+bgb8slvUNKrLErnxUPrhmfok6RZ6lkkQbixVKwbJfrdfrz26XKF7PooyNjd0Y8/xtpO2FGAmGK/N3rk2gO5UffvUNqvDMFIvUMo/KyfB9g/V6yxcMK193MXa27DrQuny/9d40fi36o7U9vT0QbZE9Asi2Xrr0m5bxUyLyvKGu0bxm2LSulslSWxfjWyi1E6BlC1E5GL7w7/9h9EeqPID3NvJ4RUi8KjRe4TqiS1ChWtDQqGfrmbFcYs8uW/nVfy5WsBS1mKOLJuWSqvdcMS8G0YKLLpoBeFu9PvYllZHoI0eX5Ph3Q92bXbEXV3Peb4Rn8qq5dhaPSMKCRy3A+NKLcwt/etN6RJLKNLADBw6Mgfa/WFzAhIbWLJrHj0vOaWxQtjuz6Iiw7JsHh0e/scrLoYzlPUFXcZOrbX1/EGgCQL1e3+bQb5F2Y1E5tPGhhxX3lOQ07hb45rLoo2r3DgH4wkL8mRBqz5UrX8ec67Y3tuQi+KuDg2PP7NAFIyEB1wpn1uv1b7JgXypXbt2VtnG9DR8kjyB/YN/w6Bd0NrrVEW80yzS3A2NjY7f2zKfu1u5xkggLMvzP4eHhT+lmO8pkdwCgJvc8hPDCbfMLv18W03Z6yXJ+wX8dtBEvJGatR9Z2JPWze7t8XXdbO8nl/ptH4PUI4dMKD6v1CkkMckWBL4LVXl/xIjAAPlgf/GIL9o0OrJcETZVyMk4Lu5npv3djvlNC39oYHx4efi4MPwGjExasd2zzosKfUT9fr9dv7owXi510LIDE/jznWNV50OzS/Eh0sPyp1EbeI7Pf2bPnzl2dyi1ve9GqS1qMbfxoZJJyM/v8py5c+OEOpnIEAD48cuAbzOzlecxjIXWqnhgkQTALu2sW/nuTkyDxgzUQ6KLT04EDdxL4gYbWYg8marqg79m//8BYRSTaAGjv3r07geynvaGz2XuLK8g9BvLzHnroodduQGFFQs9nQRMt6NjJyR8D7IYyltdr+6aUzQx3OvhGVCIJicvV91cocKgT9jCSFnLlhys5FJtSt52tfWpWsg43bBkFjx6N4blbtz71QxskoZqw1jmTYpaF7xsaGXpFBzysjS6ZI9EXfjwqqmyRufy+JtZFZWHN/EAejXzZ/qGR/5D4QWseaCGP35VltRuA3jvsykpcBbM9YP7DVbalDLUt30TanUVBSc8uLKrow/v9TdqmyfgnrF4tZGGNes/1+suDZV8I0CkG9uoB7O4Av7Zerx+q5nDRlV13O+dSVbnx766ykFC4MjV9rXeH9vPxN8o/I5BmMUYn7TtHR0dfvM4Sqgkt6R2CTlDgz+7Zs2dXZRfh5oVh9i1mvEVwB2GL+3rJllOHa8TaqC2jBJnhRzsXbetPAm0AfGxw7JkQvjJGd0m2mOTeex4j0fjK4eHhZ6C9ytKiY9rIyBDJ75EksqHz3JPryiS5md0RQvjWDdTITOh/yQ4dPowBij9SHCZlbV5v2hSWbb93ovBC91LGqgmAGV/2qle9KqDiwL426fouSuoRYozf34VcKGGZfeBStBDu3Lp9+w9WePaVaWoHnwHiW11LX1e9x51ooxF4TeIHa/RAR/l3krbD3RdvZ0RPHnYeQtgJhm9q86ZJANqygH9P2q1FN0xaDxKAJV5ol7t/y+jo6E3tVuYnJFzrUHn8ycGXkfg0j+5qtG/uUQkjAObukvTq4eHh51Z+uHS024gA8OD73ve+0W7M2UXPFsfKjfy3w8PDL0te6J4gBlZwG33L0NDQHRWlKRCA3Oa+EeAu9YHXlqQM9q379u3bkbzQKxNoAvCxsbH9HvBFgkDSuCgV5z162AlR8atGR28ZbDHniQDioUOHtiDgG1CK47Argy9rkukyF2UhO+DOl6cDNWFt/saF1acNePbNpYSTClsiCF6WV/SkV91pHKD45W2HgLU+snyNA57EtgxoOw+6Erk4s7Zl7LrB/jooWQgOfFdjfVTWBSWhE/KuhMPJsBOWfXMFaRwEEPfs2bOLslcW4pQkl8oAYm0t77vBUQCzO0MYeGXyQq9MoA0AFiI+30LYf6URENSbRJGSvJZle4DtX9jioWEAcOHSwpfQwjMBibis59jbNIhyEC7/pibDn5BQmfd5bGzsU0V+kVxC6ZmTgB6PdtMJLWR6za5nDu1pjzDZelYReQgBrNWe1S0LZEdfJI7Q3AUyHBkauu0Z1eXVJgLdKS17wsxdAvR1e/eO3N5mQaEBwJYt27+MtANFt0Ea0fFLcecpgiQYv3zxrphwTQuuQnDfX1MWmKn5F3q2Wq50FefSv23RKjUWzZeVR7+aWzuzx+eeECzYS+r1215QfrcUfkyoLKF3IcZXWCH16H2VR+lygmO1p/CK6rwzjbzwDjaIkUPSXYmhVa9yYsZdCPkXVpLQrp4nX70RSaLtClv4lW3M2WLEwcxee9kzwCu3WG/Op0kioZeMjo7elrzQ1yfQvn909FkEXiKJzQPV45URjUXwWfsPHBhbY74TAejgwYO3muGlTby5xxM4lhp+MyB+ftoKCVWuq4Kw8fPKfLqrbqXe41/QBG0x+/xqvTMdPWQZJQh6bvIoVX0xEd0FCa+7++67a9XUlLD97qlMLpEVVTPkX4JCl7OVOSMADQ8fPATo0y5zJ/ZDS5tC/tJsV4zxi5Mm9PUJNLgQX2JmWwR4c3fJiomilws1Np2jzf+7E2kcMYRwQy3Gteb6GgA8OTd3RMA+h2KzeEDF5FlXj4si4DnoDro6RdclR1T81+lQTVi9Xa2tePKPjIzcZcZPkwQRVn2qr1DsCy/2CdRsT/Ly3+rQCLCorOYLR58zelMrYfvZKxuUr0ceJMvW1M8YGhoa6fW6B3bRcV5Kp8IMz56dnX3OmsnG0SNNeoB9ENvsHecajPa8wZGRz2hxP5S/P/ciQDeA7oWF8yXz2SmOsGjrOtb7vUhIwJc10vLSslmmQUjJnF68XGivokOvuBCTZmbBzAJJW/q/O7cQJAAvWyNJFAAE2JdKHYuwNcaFXDIuDAwWLCvHhZ1ZvDRJoPHTSm3bFKZJqKSuIip+KY01CPlSRlDR/okA2LxPyieYWcYidYSd6MUm0lS0pBvJz+TP7xEySgHRgu1CWLT1aa9X6xwKc3n+om7w1jX2WGI8158zMyPE17Yx55D0OUWQTd6Bm/AiR1jKnUrO0EmOYHIBwOFbb731QOIHVyMD4DiELXjKX9ihje8ArNBO1oTkfy/phEsPlFGmO8gwBuElNB4sbzyVdcAhQDjo0nP27du34/Tp00835X1fN7fp5ptvvoHSCyEB1TdOWRwXR5yE9Hd0TIh8kO5PEjwYxRESn2rGF8gtqJBDsYodObmZ7cg9fjaA49e7aZa6p7FiUsIObEpd/g6+Qt+g1RG1pa0feKU3QFVHhCpEXClArNWPKVfh2Y3FWgmfWSg+Vv59BIA0C678LKM+EIEH5XYcxGOEhiXcRsNdweyFBHdEd+9AtZ6DDDJ7JYC/6QW3IYsCJwh8PoB39GoWGklBi+taq3Dgax3KeZykZZm9oP0cc7bNh66l/oCNl/DxlZJWdKW96aRLvmhzD3zmGrjBFRzh8N7DO5+wc5/txce1a89lS7H8RY4gadKlv6fiIyAfAHBBrgMGq4N6PoDPoJnJK+0eyII98aZsS/ZsACe6xM75kj5OaxpZtr9BF8/CDAD2P7X/dpDPUPVE0UmapCcV8cNA/tvT09NnlvvFsbGxG/NcrwbwUzTeXCFZLBJRxIMhhDqAB1Yx5gYgDuzYcYeihjplbCWdh+ON8PjWmZmZx5b7xbvvvrs2PTv76ZD/qNE+S1KsOLONpSX5TAC/sYLV3mpmwV0td5NT8/5jERyQVHmHA5ChCPPzCvmEFhDMDO5x++LkuVO03SFYkHuoQBFlMZ2mA2QjFGOgK1hGq2bdyLCwUNiNa+UEDg4O3uIen2mWVe3lVDG7lCv+nDP82szJiYev9cv7R0cPZ67vI/m6puJoVpvLgU8vHRF5C7Z8I5SJANhdvZyy5e5ZFkJorOLrrmFyMRTdtAasUykB7vq0pGq0Cru8zK3HLh+Ol+daajaM1on9IOn2LNt2CMBH10ig9Xj2+PPIMKjqP1+DI5xz13+FL7ztWhwBQDY4MvIij/GNwbLPrpgjCGZg1KcD+D/dkjJV+GN1WfLpOg1Kl1tnracmc9GsxJjfmJUf6DMtBBPgVGWLQEYYFKc98t/PzEy8v6m9L5ekAGp8fPwJAG8eHr7tg9DCHwfy9gaJ9jY+kmB0wC3jNs/triYCvYrevXwWgg1IclQ2LnIazD2OL0T/ssdmZo5dZ1xw7NixBQAfAF71uUP1f/h5A94gycVgVeQ3SaVdU7gLODwA3De/jBFp/P/vy/OF/wFwrlXPYrFwDQLMhEtyvcCCfVZFF6bCG+U6BvO/gTTQnDweWnCck3TP43aQ720at4vB8N8V8z1FrnrboXU5zAx6DcBbqiN6cQHAW112hlLGprFo0YBQYMwyTV/jEl9cibaG25Br2KUiWViVZIWoMJr+NKXXzkye/JMlQkFa4mCIpyYm7gPwVSMjIx8R8fMOXf6dNnITywIRK99pdPDgwaGZEycm1kKg9wJ44so+26C0LqnDkN++Z8+eXWfOnHmyB0j/VWl17j7lZm9axccOAnfJsZXkiwJ5oMicl6vJUVRR1J0SoYiDe/fuvX12dvb4qsf2yFHg6GJefz+KpBQqX4gfouO9DmwlcJXnwRfLcjQAcqek3SBfwsC9EiFVyk/KOYOHELa653eXBHq1ub7FXgrheaWH2KHlxM1b8zwX5NkfNujLJ6cm/3EFW5fPnDz5fgD/Zqhe/+80frtLXnjEWcn6duCF3bMw/e2KmCA1gLL45fKFa9luR8tKq7Wj/Cy4hRDOZ+UqejZZLNCKblFCsabmIL1mZmby/Sgqj/LrhP8JIJuaevieoaGhV8nsbwDsrohMOEmDxRcD+OPVvp5DzzFa4wZs1aRPElI8K/BVJXlezbgY8E6fnsR3DA8PD5J8tdDYIFUVCnD0psFL+x+fwcS1cr1Onjz51wD+usqtMDQ09rUkqyLQXnjI/d3TJ0/+l05t35mZmQsAfrTq1x2sjx4x8pbSU8b21hko8VJm4b+Mj4+f6iShWar/jKg7LVimiAhV4Qnx8r2CO/ANM5Pjf9JUOX89UQ8DwJMnT75peHj4Jgb7oXKdsbLKCvBmn5u7HVh233SlB5rg6MDAwDCA+3uRQJ86dWocwHeu5Q/37du3I8uyl4vhu0m+sLCf1ZIxgjGrZdss8NNQpMOF0ra3GCFGP+Uah9z9L2cmJ39sLX84Nrb7xgXs+koBbyDtDlSfxuggLYTwIgC/uea9ID0LJCpsliGQkPQk5V8xOTX1j00c4Vq2rpHq4tOTk28YHBm+1cz+vXtFXRaLNJfD+/fv33vq1KnZDbIZWnTQRPuZ6enxj6BbCn4YeFvF+c8iaHL94tTU1HvLBbCwwqA3Wpxl09PT/+LuP8GyWKeasJ/g0uGmE5krGWqDPrVxSlYlTU6aGfkzpyYn/3EN47IosSPpWwCMFznllYQJG/H9m7fWLq5Und8QRqri2QIgmGkbCZgRZqyqcnigfI+BCj+vLbN3qnjdrOmzWsX+RuZ5vqt8/VqFY8HrCyXrLiu6cKmifRNpZkT+9pnJ8d9vSplYaf03DpwwNTX1Ro/xfcHKsoOqZJ5oZgiHqrCfYsfdzzQhBrPttVrtUA8XEq7VDtnp06efnpqa+qPtWwdeFt1/JRSddmOVNV+SZGYwszu6RGqxAyW0bX2mLc22fzXzNj5+7onp8clf3RqyfwX3vyxkV6v7ViSs0EfHp69RgjCWR/qhiqmkCJpTPzw1NfWhFjgCfT5/g0eftqJawCsQGhDIwRDCwW6wGZJ2dOB8b+mxsbGxrWQYrpBAF+EH+JS0/edaqISPAOzpWu0tch+3y+ocbeenERgdGxvbusLrEYAPDg5uB3CwynGB0aL7ZOCTby4XYb7WKu8ih9x+k7TLSUAViMqbBYOH0TVI6VTyVERmOv45l1kz3oH3qP6GbNaJz6nrFyzy+RVePAWDCfGisuy/tZC63fg9ZRZ+oUxfq4yqsmClh9ADOqki4IREIJ9fVItAj6YErHXvEkB2/PjxuVNTJ18fo/8Wq2/y02gwPpZkQZfdLC3P28MPP3zaoFdJfrTieSMESLpjdnZ2ZC2pUIcPHx4IZgcq506K41vMfrNFjmCnT59+FMSvlE42VRU5d/rtXZID3YkzraXHJN3k7jerwgOPpAj91czMJx9rQT9QAOzc+PgTIH+zorwb0gCj7Xf3m1dY8ERxtRklub/ScQFA+P8aHz/3RIthEAFglttvu/M8wFBpKEU8jPXv63b52Km4Pz02vdDp+jcmqNfr2yTcpUYQp5pDhXL9+dTDD9/TojSdl+kL75b8gQqjN2XOqm7vocRVcwnI7LOup9LSoi735af7hkIlGTEAVFz4PnefqXQtLOb1sJ4I9PKmvo15yyYnJy9S/m2SqszdZ5Eyx60IWK2HlQDw5JNP3iKhUo4AEiL+sKwJa5kjDNj8b7n7Y0XRZtvjpNJSjGBDIxiCwVE45LtkTed5fgPJm6u9hTtd+os2FpXKot3/z90XULjL1e4ScGGHu9+yms1xyWxQwPaKEtJU3Jq1YMD/beP1HAAfOfXIOIT3sEh58MqSC4nDSEhop313WNhH4+4K6+EICUb9ZRtSdAIQJicnL0p8e9kZ0SsqQoLkh8pwYuxmL7TK+HA5Nbfv27fv1n5MuF2Nl+7UqVOzZvhZVOelayZRN+Hw4YHUva1SNEj0veLCr5clvF6dtDvgcTFysKp5zvP8IIidFW5Pk3sE+bY2OQLGx2dPAfqAVWTrWBCy4X6scG2LQIcQbgWwU9VsdgE0RX9iwS59qA21EAcgO3/+uITx8sBTu4bNjFsUwt7VGLYMGK7Qi6Ay9DBhZg+upIe5mrXslr+v0qRJCRRT6DGhLdRibS+AbVUeKu4+J9M9aK8xasMl/veFLHQlMk+FLJwwsm/fvht7hjBJAHWzbdnyjE0atHEAHMiy36f7LKpP5bhp9KmndiRr0Jl5A2vvgDRnxmBGNepn2qihkUTEyNG18IkQwqgZraKLs0o1j+NYWLi/TY5ghSi1/ZNVoAVuDU1xcl8i0EujKu77KjSgXpBd+9hjE4+dbjfMMn7u3BMkHq5o0gSScr9hlela+4wV9h0m4DGemJiYeLyC8JOC+/3l/qoiRNP4orvL3O8N8kqlfYke90BH4Oam1KIqDhUQnKmh9kibi6SQQKv5w5LOVRQCboiC3hRCuLFX5kmAkxbofucmXasCgIcffvhRd32Y1RmfQonQtYvklmQSOhNEmRmYuJfkfRU41q6ssKUPrsXGODBYqrmqssOPfKBUeWqbI8Soj5U1hFaRm/7Wa/Ti2rwE2sxuMTNU1fWTRQvRh5u6CarVkGv5EU+yDSJbitvDXZILdO5e3cBke8wMVYWiWYRPT1Sw+BqfaErSpSrJj6BdtVpt97puEAfoAtyLpyI3RQLhG+BYpPtNjd4VFZyVRd2Aa7qNnMAr9s3FJy6epvhoZYevKGONQG3P2gcrNuUNd/7ySBF0A2UiAijcVen9SXb56f7z1crQ/T+hOkcJ3B2Ctkva3rIdpZY2PkV/uI+tCpKZ4TjmAH64wlSsxqvfssYzeG+l67zQHh2vICokAMgyHAcUyfbIuMPoMAjcfeQIsuTputIDvRtVi/VJpyrrkEfNVumelGnXKon3DS5VJ2AHAlzcHKwgHeQMwPOVfcDiprDjQow7sbFOzIReRsCN1dTUcPEROXMNTfw14+zZs0+BOFv5ZYW4sZcWcZG7jedt9tCPUx/pwNjWJG1LtrBz0QNBHyjPLKsshZG8ZZUytw2Ke6MWBaBZzWcApqsao/PnOS3p6Qo7/e6899SebWkJXiHvxhtYNruuannL7FyFDsrHVFV+Ngkjd62y29WOckFXlplA8VRV1nFu7oZzkC5U4+1blIfZumtgYNuGxOVAKB0afUBIbCeMZePwduaTi2ejQVNVqfEAcPmVTQCr2N0m3tD2FVvreVMVSNx1aP/+vasmDH1IxEy1E5DPtxEtXc6OZminDqDodJkS4q7nXSXvrbAtO0v+etPhy8WfKzuxxN1quPkq2z6s7HJ/44286O6nK1sO0o7siSwR6GYCTWoLqsvjaRx7FysrvJOdr7KZiaja6gQpsL3KhhaCQNOTVb3k4cN7L4mcr9IuCQrz81p/Ak3CleJCfRKn3VqVohOYF01TgTNVJtjT8DTJqq+A29vxsq+/40RuIex7mrVP3aSFhKWjpDYtYLY6zVwBUIgx1lpzlrBKxZVqSmW7EHPkWff4pORwuSS1nW5Jatfs7OyqCTSkHRVSkyIfhf5UVWM0Pj6+QPKJClKUWH7PrbVarZZCJFcQaG6/zBkryvWNqpDYVcyrHFtW+aYDqFbCEMoXc5bV7ngcPXo0J5RXVlZUPIzMt67nBomwwtIz7cd+AMWB6pYOi44ZVsmF/PKa1uK+qcYDTQeCb1nLvpkFIFmpK1c865/FQZD8lM28XmdmPnkWjscrLdGk6GarPz+OHmkKDGzIharnLj7bzS664nn3iKKToNBGqkJJELFz+/bt2Ro6PG1BxftWCpdQ5fEKXKqmSFYgMbAQFmppCV5ZSJF1xDJ393deTRhuANV30FHX98eVbCM6pGEdWhknrMvptqXqhRGACz2QVBx6NInvOZs0D7oR/nfHYmRQXSZq03YWSB8XVM+BdpFmqC5ygK3z8/PZGnjO1uo5QvRuLSySUKvFWoaEKyuRsYl0tswsaap1oa5W40no8bk0Bla8f9QbLrmtPbftJEi8E0Btk+ZBF3BdlLrtpGIlNrVf83LOnTvnBriRZS+cSnLGww5toBuH6t+cmz4m0FUnhaQ1kIDVizYgsWf0nVRrlVEbhD6kAXuXHvkbdGyTOFiv12/d1Jc+4tKGfoAjS0lUtXuon11iqqjgssFenia3rXpHWpXnVgq/JgJ9ZfF8QgJW2XQyHRd9c6YlFe6NvXKsrZCQ5C3R7MAmLSRsRE02uATj6JKVkAj06gIHqLoIl7VaLaz17KrOECTilAh0QkILkSsrhewS+iUnZ32ag/QVkeYGcHcSiHgJNrkLuh/TFSkUZWQJ65ODWInzIU1YItAJCWtVpV20+Al9VCyf0Bvb719v5kkzAuxTEp3QxzGkhESgEzY3YpPpSSYoYbmjKflkOunzdgjx9n379u3AJi0kZNVDKqID4lYJCT1c1poIdEJC5+7vldaCJCQkrKrBkxwh2NDAwMCB5LhMVCMhIUU0EoFOSAH/hISEVfS9ErA9l56RzsmEhISERKATEhISNtP9s1X5EwcJ0e9KBDohISEhEeiENeftWZLRSUBXdsfs2y8XS7WSlhVLVLY7PytoqiyE01rzdQkDFZ63WYNBUWinDXTnVGwSVij+ZD8KqPTdDT0R6ISEhISEblVgOwPwgdYIMCl3EHz+nj137iprNhMtSUhISEgEOqEnWqw7QU/LEX0T0QipKnStvmS1WjqgCxTvN7NWG6qI5MHatvlnpjSOilpiuObbjggm9Mpsp/lKBDohISEhoQcvoM6ge9y9rfaRGRaemwh0JYhZtkighY0Kufd1/lMCVt8uMVbxkEyKokuQVe9JBEJKlumylsrdqxEXYJAIwdOp3Q9QKPMKquEN/Zp7NwsgUwBFsM38W4GZuX80wsSWyS8B4NmVudC1SeXc6JCUu3Nu1X9z9EjZzrvheU4HaG9Q02ptXYew08yCvOkqxes3frFr/EjSdvcUJu4Yge5Qjp90udVPOyu1itdISEhIQHeFEbX1wtat92+5OP8gjXdI8rVHFwWJz2ryWm2yXHJWVkhIct5oT294W3gWGoUJm9ifIb07xjgtMpdKmyBvVe95IcuyJ5PybA8RaEmBZlUEozKScFdqEZWQkNBP6dMDZ48fPz84MvrPJO/Q2plgId9B3XnzzTffcPbs2fMNjehNQZ7FAVpBNttUdRBJuvvFi5cuXmydaDS8996ekIdSLs5mb6swPT39n1Prhk1MoAFe8OiPg1pAeznb0SMGCJ1P056QkID+y3b8CAL+PVosJAQxMrBzZx1nz963mQi0oK1AlZJoPD8/v/1SWpAJfdhAMBHnThFoAXArMs4rQCzCYf6HC/Pz7ybZ9sSV+TtPNb9+X1cG9wAivNDzhFLtUr9oG1c4j/1aB7UXwBPNJxJblYJuegnh416EZ23tkT54LYQg4AiA+8rX8DXNVG+prrD8fgZiV5Vkg9C5vXtrF8+dW+UfHDlapECjof+cbGFPwCJA6/Z1nwjvZvZAT05OXgRwMU1VQkJCwvWQPwiFpwHuWCsLIyERcNdLAfzaZjl46/X6jVG42V3VkRXizPHjx+c2kxc/ISHJ2HW3t6DKJ6H7EhFT962+msvYlksVm1Q+u8U/FACa2YTAtXckLM8Cd4fcn3H33XfX0P8NVQgA86rVCewv88bZLn8ux/7kRssBsqGmkITH1kfxKp1diUB3eRiiyichISGhb7j34cOHa5OTkxchb7EjYammR41NPz49uAn0oFkcgPOHzKyGIp2DVXigBZxIfRYSEhKBTthM3t8NuEWHlKiVsAIjSU60lbxfTSNEe3eLxXAssz72hPlw22ZpqBLA56syrTeaJED8RDJrCQmJQCckJCQkdDm2bdtWeD/z+Q/F6N6ibXeS5u6HNwGB9sJ1oE+r8K5ncj+fkR/erHraCQmJQCckJCQk9Ax27twpAIhxy0kQp8kWWqQJThJm9il97kE1ABgZGRmE2QsqOgtFEqB94uTJk9PJA52QkAh0QkJCQgI65QSttizj8OEDjxF8qCUCR5oEuPTiw4cPD/RxISEBKHd/rZndLKmK7+mFMF788JLstDbq5RMSEpaU6S7dJNahh03/TgQ6AV2qA71Jki0Tkg70NdvFlU8buPXWWwWAR48ezV26H60ocYiUA2A4/MQTTxxYfmuqH5xG2r9//14Y3uCFfh0rSacWINqH1vyXR48s0dJOBDohYTnyLBDBt86XhigvvRCdeNT0b/RwJ8KE1DQpIc1lwmo9qyQ/WuZvrF2JAxLBQPLZAD7ZZ1rGDe9SzlrtjUYOqug8YxXkP1PS08qyv0vpG8nWJXQOeTZfv2V0dCrMzW0JIXSsxtzdzd0vPfroo6cTgU7oARHcZIj6Zi5liUKskYJRFTXyiPqoIK2VGIpFR0IzBjkPA/jjHicLbPq3NTxW+4fq3w3Yt8oVAVYR4HCaBbm/69Qjj4yvvYtjZxrIpe3X7QLuCS3tZdlbBqLmkQ3Ysst8JTWxVXVpdrcsbM2Q/QOAL7jWns4q73aiPg65JqB6GSkrd0Ay90hlFZvwTGB5MrDNHlOXN1Ge7/qXGs+PW7ADLqzJw0oWanYS7+piJQni7ruXnF3Hlv7PRoi3MS6+Z8+eXbVt237UYN9RNk6parGSEkT9dtMmWP24HUHZyrs8QKsiz32d/3SdtKh1I7eWnD4bMcXEzaThmuqTK+p4rm7OmBGex1uxnikcVBLvSVj7DV6LRCKh570xrC7q36/mZBZAJgPF9oaq4e1vOtVnZ+97anh48GOAHWitoYoA4nBJv7qxkFA4dmxhNb948ODB3XNzc2POcITA15vZc93dWV2isZOkXA9t3VI7uqS0Y5U4emW/MHpTPnR7AT1pMyrHr1PExKu1dVh7CwVeefvCepUtbfSqkqRrfwhVEZtRBBBELqQc6ISEhARsmhCAAPsoyS+StFYKwZKBPWPw4MHhmRMnJsrXjN2S471v374D2daB7150ILs3X7KKPHD4ViA849J8fkgINxm5DTC4+2LaRsNZqfZyZ0TSQP3OiRMnzjVdOlJObcI61N8fxaZN52CH30MrX7ITgU5ISEhAX7ngRPLjpeiTtXA4xRC4DfP5SwH8Hu6+23DsWNcQaDMbDrRvbTiRZcVph6WiGM4iIAKhkKoTm3OeC9+h2pSuI2OMD2/bUvvF8iW9uvyLCgRe0n7ouyJhAFYfHPyWaHaADPMAaJ2P09GAPHd/0/T09Jk+Ky6+5h5a6Qtm1VtuIKY0yB4ugtA6X6MdRisPwGTu+yMHUUnGbgXsBfDEEr7UkiOUWrZoxt0fIDAP2EBDJWIN6aMCCMk/A8Dv4dixrjooQwgLee75olSfrpnrwKY857B0XRbZM2rndJUBwaWfa8v7fLQRhmcqSOulgj7TRtFIU5Z9Wy3L7vSocqF3+nsTUQ7AfwdAVxBoqvOxvJXqEbOOrN9UD5akeFK9ODZvc5B0g15nh/PSCcDc3NzxLVu2PcrAelkwx7XmQZN6Vms5vR1PgCRo2WIGxspVQ8vamfYSNxRpDJ7n792+fftbqlHewGZw7PXROeYbVkhI2hNy5R6jBFqHP4Ig0am5gQ7KxiGVzCcktBlzTOiTufQ0nxvnPLMzZ848CeBj5eGuVliIgIP1ev3m1Xqw13+suFEExkEGl54A8B+PHz8+V60ngG0fzQ1FLCS605dnVyl2loEhkAwEOvsQwYQgbY4QCcsAw0q7MBHohC6uoE5Ic5nQqmOEge8ufbOtKXFIw5JGureyTai6FfoaFnaU6+ump6c/iYLMeAejCqkUsbeiQJvkvTeXImIi0Jtq9r3pURfrQCe6lXD94yE50VZoCqCwPMlz+6hcjW2mNXIvp2VbJLvzysr3Rs61d4F9W3fy4KBgJpP0n05NTf1xJaobR5pk7OiJFK0phcJXTlTtMxw5cgREXE2n6YSUwpGQkJCQsFYvaYw84dLjLTojvUgt5vO6u33jujkIIkkj5IJ/48zk5C+jqCGKHUuBSkhY9UUyIRHohISEhIRKCPTOndkpkg+TbD2Nw/RZDWm7rsxUlK2D8gJhZkGuKVD/bmpi6n82tQbvTIK30tGcsNoIFNM4dCLyaSvH2dIuTUhISOg/+2/Hjx+fg/yBFgsJTYUO6rP2jIwMbtK0WhX/0BNy/+0Y8NKpiam/ROU5zwkJCUge6ITuupla199QYyp4ScDm04Euvlxsv06BXrzONZU0/J7WywwEgru2Op8JALj7btuMnjcKHyL8B05PTDx8udNjhTh65EqPerKGa6Avtum89UePHoUQEn3rAmWkNAMJCQkJ6Ncyq/BhFZWEoYW7i9OMZEGg796kosI0fp4YPlIfPfDjg4ODW0vvc0irKyEhXeESErrjqpfy/vpoLkPKzVtrPZyqD+74/MUPCzrFIhFarThgonQXABw71pVqrR332EpyALcA+AGE8IGhsaHnleMbOvu9Enoq2rsBGiSiQUx2NhHohISEhIRKmdjs7OxTBn68uUvh2jsS8rnF/zwWuy9FeV2kvEyS3D0Gs+dB4W/21+sv7xyJVtsp1gLgTH5ybAopv6TC0RcEmgDMgZDKK3q0c5xvgA50cXtXyvvrDyhU6hHsVx3oWQBSAGSgDGzVW7+8DvQV9l3Ax0IwkK11JCT1rMHBwVvK05qbVL6LAII7ImU3G+wPBgdHPrdcnla9DnRC93PXsEFR0yPFslvH83qzxkRWMjHJA52QkJDQ3xHm+yS1Yu9ZpC9wT6227TOKg7Sb8qw2pGV8kBRJ7kLg2+r1+qHyYmHdpAMtFk/yZW0CHeh04UJK4UhISEhIqFyGjcB9JRFuRUHCSSLP8+dvXh3o5Um0GfcA+M16vb6tUjGhCupBWObUpwN+E+Rfp+hth8JNK++ftL8SEhIS+phAZ8AnXHqinSimDM8phe2SU7NBoqOiyJfm7t9cuRc6ISEBm8oDLQBuRQeXhASsSiqgyL1mCkP1j7ZxhXPZr3VQe5v8RkIbTtRr60A3XpoTExOPk/hw2ZFwzYWEkADoGYODg9spxsLrZakDG2EuuQzfteO2W/e1nCOedKB7lD1FbMx98mhhFdcpm0osClK76Obs6/wkD3QCesVhlpDmMgEV1ukC8IX4PndvraV38VcHYq22H+BCF0o1b9Q7M3Ooxmxo53ztexsdILvleyUavp62Thu08jffLJO0dXhqJA3Ajut9liwt/oSuKndN2sH9o+oCS/O5Rk9PB+rhijxo170wB2ihFSFkM7sR8tvdMRcyQ+GV7gbyzOtc2NRxKikzElRm4csPHdr/08ePn5ot31AbTZ4pQCnhpm/PLi6+NbEJHBZqfFF3/04D74mIW8gOhQBIwd0kPY7rSIAmAp2QkJDQ0+UuXJFA10wPzktPkdxZsl+u4Q0iyWDC3bKNj+SSFIVcBFQerM0Xj4YCBeg0kWWnCXYijkzA6O4yG3766ezfAHhb6YWOveTNTOjVCJ82mbUTCP/bqampjyKpcCQgxZdTwD9h0+lAr2MHTwHAhTyfJHmSjYSMFhqquPA5ArZs9GaNFmuZMQvGzMxqDCFjlmXMahmzLLNgWWaWwWrBmRmK5G+veilxkawXKt4yvq4ld+AVOtBKJDrh+svlyBEYPAqeC8oB5QCu9ai/yLPg7jtL6jBQ/ruTj6UUjoSEhITNewfh7OzsU8P1+nFSz5KgNTpkWZL1ZxF6Yp11l6+6DDh96hL8fzgMYpSj0cvYFg/ardEdCHWCnwppj5G7aMTCQu5mVqFHmhBhEGDEy4aGbnvG9PTDnyw/jKd0toQOXZxvCiFkhBdNyK6xVsq6B/RZDnTzZXhD/SuJQCckJCSg7wM9OYF7DPwiX3sCM8tGLHsF3oTWmrJURqBPj59+BMC3reYPDu89vHMW5/fXtuCldPuqEMIRQCguEVWQaDb+IbOwxeGfCeCTSDV8CR3CrbfeqhMnTvyO5/GAJJdo19nQXwja/jWmbSUkAp3QWtGKNlktfULXC9r3cxexxd4m7GTXusJz6/ZeED9AMrRSA0iiBqDWFcvi7ruvf3YdA4Bj8b7Z+54CcLx8fqteH/02UD9NYIcAgaTUXli5hAsMQv4CAL+Vdm5Cpy6Q73znOyOAn1jNHwwNj7zXiP0ueKumlCnNMhHohFX0K8NG6ECnRPyEzS5/pcsJtZ0pOnMAePppHNu1m2cI7pG8lz1SwrFjC2ussjQAPjk58StDQ0PjgeEdFrDFJWgxBaSVT6KlXPrTuyG0nIDNUj50zfT84v/xrO1tnpgzUhFhQg8UQyU/dF8VtqX5XNMh1enU4nPnJs65+/26jixTn95SHJcLqgamp6f/XNT3SrAK6UEjzeWOoduHRto6X5MtTGcXVuV7Ws2T6G8i0AnYdKkkCWkuEyokkQbAXfjEJj5SBWABQNi3b99vAPgXMzNVc5kgADezXX6Jn97++cr2Yxt9nf/UU1KSCYlAr17YO3hH0iCrerh5mlk0PejWOFThqVQyQH1CUaptRSz0Zyx8FoBKzxXLp8PeLwMAmn2cTAlrx44dW3D3H3f3Klerk4SRz1pT8PuKVt7VkbHkeuwwfPNE2dIVYZ080FTHpGCrejaJXeklPdG0NZPnebOa33aPJq7WjBfSGa57SmmrzRx9dAC4ePHi//Poj5Qte72q40/iba1zWFaaVZAaESZamSw7NmURoQHw4bGxF8L9K919oewo1YZcpwYQ9K7piem/aEunMyEhIaEHSeN8xvsGXE+S3LVUyk3SpkppOXv27Pnh4fqHAB6opjc5AQk0H2rPCdy+7sFi8DGt+4SETUmgS4HN+PxQy14fYxnyBFuuIzELiJ7nAP4iXagSEhI2GWx2fPx0fXTsQzT7nLLLQrhaUAKbxqEm4h9JfHlFgbqy4QxuOXTo0Jbjx4/PtdSZ8EohhYSEhM2QwqEyLShW+arR5vMFRY9ckCPK1cKDKOe8nNE8u7hpclEXn+69K0Q4QG/WU03oaVpSbZZUv9ZB7V3iZ2x5i9LLMV91IaEc+jA3OE02Ani6C+bhUs0+KhSK0BW+7C0XLlzYiZZaeXuTcEgCVgyq+Gp00DvEnuLGvfd6i4ykFYme1IGWQHCx+M/azFcKZZVTQkJCAjZjAV2Q3aON6ybYVWNRi3hI7udI7m6vo01Dyg4QsJvAdgBn2ui+nlZrQleR6OTjSjJ2Cehm1ZB0x+2fuYxdrf7StYfUOpDGnP5gjHGu4ZHezAR6z86dUwSmWJTXqBpBb2yNIdywkbVXBGBK7VzWr6NoOrsSgU5ISEhI6G+vK/AwgFMb6+VkVxQS3nffffMAz1Sp/EZwiyzekJZbQkIi0Okbbxbv7wbcokPSLE3YhDrQ1dY6rClLnBMTE48H4wnQEZX7+u++Rmb7ji5JE/THK5Yut0yLX45r04GuVke9/w9zS1mZCYlOJiQkJCR0/D4SipYf/i9Fpm0q34VwrkIVDpEEcmxNyy0hIRHohISEhIQ+SuOI5LuwYYWEXdPgqXD1ml1Ade0ZBQDMsm2p/0RCQiLQCQkJCQl9pcShj8v9PEBu9mpPeZxnlbWgJNw9S0stAX2U5ZmQCHQCuk0HOrlpEjafDvSiZnaj9qDVE2r1OtBXEOjJyclZyI6DBgflWO/c2+45kUmbq/BrFR5ocgBt6UAnJHRRiVQii4lAJyQkJCB5oA3AvAP3s4n0bfJ7GvpNZiQhIQGbu5FKwmYSwU1nTv+0rgrJkbZW+WCtM2EU7oMIKz1MSck2IaFFJZyERKATEhISErBJwo/xowALKQ4SZVFhQp+EGbyv858SEvoshYMAzIGQXBkJWK0OdKHjqeR97pOTO1QaSehXHehZAFIAZKAMbLUN4dp1oBcTkLdq6z3yeJ7c1B0JExJag4dN431WilClHOiEhISEBDgAnpg5cVLAR8hCGDoNS59lUTGRnoSERKATEhISEqq2/WKM/wJXSt9AHyonKB3wCQnopRxopUh8jxeib8RBmg5v9JfMcEKPBFcty+5JqhHdaIeZ9lKydQnYRB5olQQ6pmtvb8b7NuD2E1Fo4KaGwv1y/lerY0v0Zx3U3iVX1pa3HluW7xAAxBg/KSk2PNJpAW8Ajh65vNoX1YjSfab72ZOnDiOJQCckpBt9QprLzYiBgYHjkh4j05wlceuEHm9Nn5AIdMKmTtpL6H09YwhE6qjW5elvDoDj4+OnAUyUdCvVnPXJBZSN9ssxjWTH7x3p7EoEOqFPCWmjDye6VcYuISGhTarUXiEh+fckweSz3BgcWWK3k0dzbZ7fqsirpDzPF9K4VmxlEoFO6N2wUm8Y43Rc9M2yY9XroiecaNwgF5TYthatmf0/SXClEvCNwdElhDDl1q79jKsE7u6X0pGUUoLWQqA3zbhIwBrUTtN6SUhYe+AjlwDIWNUWYm8cZhd7NU8gz/NPSrpgxlRImKhKT2D37t0mwFTpHZiRTDeXhDUQaEl51Ru2qw88X12en6T56gl893t4YmTKmktoh5HNVU0CIrC94n2YgihNn3lhYWEawHjyvHWTYzWR6BWwBcC2ci9XQDkIAJcGBgbyNTgLLlU77wYgsFvtEoH5hYWFPC29Kz3QF6ocaLlAsda1F/vML61yYC5VGmgttsX2ClwMBIAjR45kArNVSdOt3hhLGdY1hBWTzwX95YHmfJWHfyljt73Kw0Rc3DeszF+gOLfmfdMI1bdThMQy5N/6eHB2dvYpAA+Ww5EINLpBxi7heuffhQu+DeLuy+cb2z6fJT156dKlhTWECC5WW33tIDlQLb/TFlVi6wgR87VaLeWIL/FAz2HxFldVmoRvqyyOZdqJyjSWtBrPcqMc/VKFW0MAYWY3VPWa983OboU0sHLa/5qmNa8N9GQoOgHdEuAJF6on5bql0ri4+87KvdDE0xuTw9l2DmgjgfrjTLwtpW/0yigN+B7QdpU3yIpyxXi+Xj89v4apulBh4a1KArWjqhc8dOhQDeANFTAngYALl/I8n0+RqibjSfK8im3LakKjgshdVR6erMoyFaGxp1ZpwZ6qepVI2lvV4hs4d+7GEML2aq2uLmF+gwi0NqaRS0K1CBmfKpZjdTnQAOsVrXMBCCRvqtYDDbjsfNsOqA08ktz9I2n1dhOJTvX919tvFvVsVkfkSvKKJ44dw6o90BLPFw0jqWrOLkKoxFkAADh7FlsA3FJ+PVbhJFjYvXApLcErvQ9PdMCtvbeqRS3x1mobpa1IoBsFBecq3PEEBJIHKiDQBIBarbYH0O6qKD5JQHg6hPAUkvcloUXkeTxXaXW8BFL7ysXRdn7+6OjoDST3VJ1lGKQnetQzIwAICwvH3P3JUlkyeZd6vDGHAHh/tvFshKNfSlaoXU4CxGyzvOOKf2J4vNqzi8iIW6sao7Bjbq9Du1XdwD915oEzF9L+vJJAP1amcFhlKRzQWDmJalPoH6IGK914pnOr9MicrZTSCXDgUAXjQgCYdx+RtEWqiqU4YP7U/Pz8+fUkAgEGyKpWP0vYKIMS8HiFVVBUYQiGR0dHb2zk7Lazb/I83yvgFlWXtsZSwu7MWv5oFoAUABkoA1sdLhmg0HZDlZOzsw9JvJ+pJeH648jRK/Jgkw70dfdwPjY2thXGz1CFvKXcyLNr8vSIs+XbVzNZAmLUWDP/acfWZcoPgay1aTcvOzOBx0snBtMCXZQAtdOq6BZHkpJg5HPq9fpNDePc4gLQvn37dsD9tooOO0qSXfYUrfRdHq1W3UsAcNvQ0NDNFSxouuOZoKGNMV5y7QHkenxmZuZC2iAJbRjZs4LnoLOxrtrcs5CwfwELt7Xp6mFpom4neUMFe7D4uiQIPbZjhz+O3s0NZPEPfRSJQHdJEyyvJCPO+7CfRzR7LsE7K7wENwqVTq3Fxkg6VQwwrapiZBnuOHQIW6qwTwKfDRKCvIqPZ9CZtDmXEOjc7DFAT1VUgW0kRHK/mz+/jWQuAmCtVruNWaiCQJfpIJoDBs6s5qDL83zaq7vhUsV2GInkoTaT3ByAzPWySo85AhbskdRgJ6E9Jab5x1BdAS4BuBkH6PwUtNcQiwDkyF4MBlTUn0UE4K6JXbuGzqHXw+KGe1McqEt6urfZHKch7NJnhtwAyBfy16BQq4iVKunAJ9bCJ2j2SElOq0h7ogqd2zsWFsYOtmnrvHSL3V1VYLfI8LSZxA+WLMiadA7A2QorsB0k3PEFbcSirEh/1r8Bua2qjULyqRDi7KpyAkOYAvR0Rd5YAoo0y4z8ojZezwBgeHj4GTAcKb3aVlH4Ch51f9oSCe1cUnfVds1IOlOhPVGRn8hXtGFPCCDu3Xt4J6CvrDD06yQh6fixY8cW+iB/+BPurtXmgCYkrCMyAPng6O13A/b1urxOq1IjA2Xja7F1GfCwpKcqEgEpnQVh60KMX9aGB9oAYPfY2I0A/lXpIWdFBn46LcOrVTgeNwtnaCyjGNWoXRizL9x7+PDOFhYCAXi9Xt8m4RsqkthTWSR3iuRKoVYBQK1WG5c0U11OIFn4jvl1Q0NDe8rXtFa8aGb2OrOwU1JFN3ADRFC8b70XYIQX+pfpvO4HAs3jx4/PgbzvshpkBYebS1D4gv376y9oKGm0ciHftu3i55vxoFd3+LK8bD+81vSSvU2/3FbGOB1ov/dREaFbCA8AOp+qebGBOtB93BzYvOXuDQDymw8dugFa+B8ktleUgtXMDS7mOU+sMv9YALBz58QZUDMlPVU1kWoBwFfW6/VtLX5HAtDWhYXXZJYNQ4xsP8WEkkBftYe+QwcM4TAA3dNmxMbHxy+5x0mPqmoRmLtHgocGnnz628rXzNZ40/RoeA3NniXJKzjsnCBEjY+Pj19awcOixrgAOF5hcwGT4CGE/ZZl31pu0rUQgQAgjo6ODsr96yRXRTphAhDcFYEwjoQEtFETWoSP/6XCYjSWnt4aDd/bdKhwrY2Hovw7yqJbr7KroTsf7HFtVAeAU6ceOSlhIhUSJnSGAamhC2KreEJT9Dffv3//WO3ixf9D8DMq4gRXkGGH31+v3zK1lr+57z7Mu/zhCve+SXKaPSsivqbcl9kaHQW+Z8+eXQS+0+VVXTIoSdFwojuWkWwN66ijT1GF5nqYFbbgJmmSJPkP7K/XXwBgobw2cIWDrgZgYWjotjvg9mNyCjJWluUn3LfKHB6WX+QjYKUHIyW5O757f73+r8pxyVb4PI0beAQQJP+fFsKgiquqVZXHKemxS8xPVlABvGGFMwld44r+uLujwhTMIMEthC8bHB3+RgB5kwHl9ZsYFukb9514+KcFvrgg0BaqunhKckd8qKrU1w2+/DiB91YqD5awITrQBGCqKNO/OrswV36i+XJ9Xe+JAFSv14f314d+EFnt/YHhiNyrJM+Q5CRhtA+vMQ0rlAGgB6nCN1rZ5Esyhp+u1+vPXgN3atg0DWzb+rMhs4MERdIqSFOjhOng/tCG8YMr+eXT5fpYWMU66ujTuN18tCSYVmXxD8mdGewd9fptXz45+fA/NpFXW8YD4gAWRkdHD+fu76RxP7yym6a5BBr+bi23RQEfY7VSOUUohNxF5zv27dv3FadPn37vMpug+ZCOAPLBwcHtNPslmH2BS15R5e9idgmFibNTU6fT4ZXQricTFu+X2wJRiYTSFfSS4i/vHx65dGrq5O/gyqjVUuQN+jA4NvJfJHyXPDYp1rAS7XS5nzH5iW44WCpJR7HwdwJen9I4elsHGt2WvOEOgq8cGhkelbhlpS9oxc/rIl8YLNvh0SHBKyCEVzn7ijIL/X2LMmafqKxRSZOTjcY9Lr1zaGjoK6enp//lOtzpClu3f3j4Z0h+k7ucJKvqQkjg49PT02fK9/cNbBJBmf/k4MjwDLR4vqxzHSsU4EbpiQwANDf3wbjVIhlChZ/HJDiI24D8r0dGRn50fr721tOnTzy63ATccccdtzx96dKXROEnSdyi6sizSo/405R/YpUEWuXuuN+jz5HcUmHOVSGnZ9zPgdpfDY3WfwK1Lf97+qGHTpYb4QoMDg5uz7Ktn5l7/AkGvMDlkaWMQEW2WgyQK368vNGt6wYJTcdFOrH7o5AweHhE0EkRBys0byy9xwPB+NtD9ZGX1IK9aXx8/BPL7Rvg8MC++vnnBdp/NvGL3SWABlZ6WQgAx6enp6dbWr6M5T247EbcigtaVpXr2guTpwcXouYBDKRtifXTgT66VAe6r4a96B5Iey4Znrua5cqmzsaeKwK0qslz0f9AFqWLQfznNaZiNDjCR1Tkv1qV6sJyOA3PFPg3g6PDPxwvLbzj0UcfPb3c2Tw2Nrb1Up6/kOJ/Mdq/kSuSFtqXPvDFjjGy+MFu6XZmtM8nw4ZE7NgsuuDxUgYAM2fOnBgcrt9P4i4JXnF1qxu5m8TPZ9n8dw0ND3/IqXEnHgOCKO0lMHT+4qUXBdpIuWmqznGipBNyn1oLgZ5/+ukHB7bumCR5e5kyUektU4YtRvvROHfp24dG6h+GcFzS42R4uujAqFsEf0E0v4skXNFpDJW2Fy9z0wi9rzmPKp1qCa3utcnJybND9aFPGO2guxysrB9aea4KRn5DjPEr6vX6P7l0r4hzgh43y24BeJP01PMlPo8MNS88z3ZFipCsGg80/IOl9ydbnsj31uVnYWFhQgzTZnagYpuXsKb2QapkjXZXCrRcRfHOSspWjQbZLIUOQscEA4tN/CCAh1oh0LfsvnTP7OO1KQPrZT+NSrkTaDcF8BeZ6fuHh4f/kQwP5+6Pm9mFSN4a4DfORb/bYM+jkWV+eKi0sbQ7nPhwF62jqELzb937VVBX/D+PZ+Vgz9PCBwHeVUHzg6t93oUl9mAYctqXGAmnLlccS5AEObzsqWlo5HAB8PZyY0VSZvzY1NTMhVUSRAGwM2fOPLlvaNsHDNntHRkXQC53I28h+W9pRSa6nGV2elF1WtQCyMHK9RdFMrj8yWjxvX0Qhk5AVxQS5oHhAyC/QFTVjgI2jCiBnSRfFoK9rGhdLFiZFl2kSgJyxeYDZdGmVLB/oztE/WElRURqMs4bePmZnp4+O1gfeQjAAaRCwoTqzzxruYNK9cktKhxT+LvJyZMXG4X6a6mBuOee008PDw+/KwT7urxa5yMgKzkCFIINEnwFaAhWJLgEA4gaTA4U9i5WfNlQmeB5hvPZvV1UKB26wVGEYgoWWf0HK87lWUrcgwuSFD16rqio6FHR8/KQ8xWKgto6m8jwnjWKgLM8cP+klKnpyLg0shga4+LRo+TRvXjKG+Xlz12tBXESkPTh0xOnH27kric7n9BuKkCI8Y89xjkWntlOGN0gQC7F2Ng3UdGjR48xL/eNOmRsy/xCH98+MPCRPrp4Wpls/vGkxJGwKQi95Gb2u+2QQ5Lvqbqt+NJ6UBcUpRjdc3nBEdRxW0cnKbnfe+rUIycTP8CyknHFzCseddklklurTsLyRX0PElqUulpWTGaJ9lw1Em3RH7eLT71rjQdd+Xvx79xtOgQbcndXZYWWLLodX7uAsKmFYXVh52WLfp1/23SArmvdduzUrSlhQ1MBHpmefmC4Pvph0l4qedVhxaKypWgQEK4Kr12xnq5M2/AKq7wM9g8nTpw410ra0yyATAEUr9zjLelAe7Upfo5/EQVBbO7BwESn19BFMKaxWCkMvrFllRGkSfGfpiZO/mOLBLpkNXMfch84B4bdnUpgF+wqjsCmHuQdWcoOhCyjGP+wSXY39vI6qu5qoUXVDQdgU1NTxwG8l2bqo1uG0yhQfzN19uzkGg86AeDMzMxjBN5Pst9Ko0uJG0WD/WV3hGcSje4TAh3KBfYu68Omryw6I9LJP69y4bJbogfh0vtj9ItlsXKizW1cJJMt7OrKRgL404ZEbAtz5gDs5MnZE2b2Qesv7iSSIcb8iSzb8ec9rnOPjmpyLKYXUb9Tip33y+6luyiPf9GiVbLyn++UwD6zal6MT3zv9PT4RzY8PKMWVQgSupY8mOKfuft8n1VDuSCT66FtT4e/rGrfsDtokwPAyZOzDxE4XrEGfvfLL1boBJBzy0bbwsR2rk98JT3huf9em8NlABSj/rf6izs5aQJ49JFHPjGe0jeuT6CLgYnxrz3G6aZ8/Z6u+QVhkD+qGP9vi5vEAXD/3on/I+X3sOj56f1zuXDk8/mvrTE3PHmeE1Z1QE1OTt4L4U/NAvslpi1IRpL03zvx+GL6hqpS/lXL5VXVngkk7i3yoKVNcArOVRhXLvMVtW0jbeFie/iQjNEyKg5FbpLjzTMzMxONJkJoPQsRMS78ubsfLzhCXxBNkqLg79h4ftD9BFoAwszMzGOC/ghclEPp5W3iZoLobzl9+vSjLW4SAbBjx7AA6H+SIhZ1OnsakSQpHI9x/q83sggqoNCxVSLR6MN2asgVf8PdY18YYEqkzJVfzCz//XYcDXubqJLa6UK4mHNb8W02ix/vv6y16x+C1ZWsC2RcfQvmo0cuD31fOTG7kxgYaZSfyzL+RgXOQgEIp0+fflrSH5QEWn3BD6B7B0L4k+R9Xp3tKCSBY3iTPJ43o/XwQhBIi9Ef3xJqb25zkwgAB+YG/iBGn2aRzN/Ti8ndQZIK+JWzZ8+ebzH/KyFhxehNff/+9xP8YKlRGnvcdeVmRgBvGx+fub/qg6WbMpgs2scloQPSmd3HFiIuVR1Mk7irvdQAVpIRl1jPcnaJXMjzX5qYmDhRUd+DonBwIHtzdD9TVVRqY50foiP+0vj4+KU++D7rQqC9uElNPAzod0mjenT/SfAQAg14+/j4+CNtHnQOwE4UHRR/Etbb6S0SvFarGYl7B8x+I90uEzqYB23Hjh1biOAPEMzRLOnQo5dy9/hEtOzH+z1/XdLHJc33RzrfihM7r6ozVQw722PhbFuhgEpx92U8q0HSx2q18FMVnn0OwE498sg4pF8pL9neu7nPNFd8aEu25Q8SP1hb9EoAWAvhFzzGs4EwQmJv2U8nQY/xlNF+HNXEw4qigxh/y4R7jAyUe2+eFS7ASflPd83tkgLTBbcvDywAdmrykaOA/3HIaC6Pi6d7b+2cSBqN4TdOF5fy7ujYSVUpY7dIoKemph526UShONLfqRxmuFildkHp/t2zag/0kWW6ECZ7WL3rCA655zJ99+Tk5MWKL4cCwHzeft2jT5cRfO9QnUJnM8ThkPCfS4lOpsW4egLtAGxiYuJEFvjDwYpuAT1GbmRm5s6fOnny5HRFNygBwMzMzAWjfR885kV7wF4rsJFbYIj5wp9NTEz8fjeQgAhP+7P/Qc/zH/KYPwYTRUnstUs5M8/9YwNZ9lPdFdKsnGxpsZuk8b1Fd1RF9LEItLs/XXqgK2A5hcuJssHV/83RZUpJk02s+KIZSQTEhR+ZOXny3W0WDl7TyTY7O37KY/y+0sJJpBp3qh6gztECA+B/dWpq6o+6xknQY/UTDsAGBgbeHGP8QNkaMvZMiMYsRI/v2bFt4Dcqzu11AGF8fPyvQP5KyLKA3srp9ELX0c/kIf/Opo2hrlFFT50a+laRY3p6+pPR9b2BZnB5D909VbivJIL/qfTKdGTfdNHyZ0Es4zHlDrjYz2IcpD1VoQRGocJBDG5kcTYb6yn1c4GkBTPLCPzhM+6886c7SAyLiNupqbdG9z8zMsjde+Fok+RlAeQZxNp3JOLcOoEWABw/fnxO0tdImi0abnT9gDrAQOixsGXgPx4/fnyuA1d5B2A7duz4rwA+ZBayHjFRDRIAj/71j048eqIDN/CN7z2Q0M2pHOH09PT/do9vNbMAIe+dvEkLkn5wenrib7pz33RIFzniE5AcUoD6d3NG1zk190OohsDu3rPnzl0bqdOZtDwAAAshhJq73rMwv/DVR48ejevg4mfM5r4pxvwhI0Mhfatub5oiSZbn8Tumpx95YJPYuY4p+DS6Ez4o6ZvdF3tOe9d6VwEaFF3+dZMPPXS8Q7dMAcADDzzw5MWLF/+Du0/1hodekYYA6Y2Pzsz8aTe15AyJOmMTeaIxA/vG6PFDZswE5V1eir5gZBbzuXfMTJ38qSoPlVkUde6F5Jlab+fdmQZEAoAsyx4GcLqs/ezHLVp8T+SPQVqoTuxQALF7x46LexOX3dC5jRZYk+fvzshXnj59+ul1yOl1AJwdnz0Fj1/rihe7NhVi0TXukVSA+8+dmpp6a7e17O5VCUwHEKaKXJg3lF7objSkKm9QBPw/TZ88+X86fHtyAGF2dvb4QoivFnS2i0l0YUTMMlf8H9OTkz+abpYJG7gWicnJi0F8pUsfM7MM6FpPdE6y5jH/qy0DM1/dtPdVff6y2vQzdkZr4eTJk6cdGmf/EmgAwLZt2x7LsnC+2naV2j3vXk8EGhunY0wGj/Gt+cLCl05MTDy+jkTWAWSnTp16H4CvAl2lHKR3YWFlbsEyEL//jTNf/30p77laDfkIIJuamvolRf8uElZKUXXLAHvRMYchut4wOTn5ywDWI60iAgizE9N/Hz1+mVyPl/I4eZd5/GRmIcb4azMnp769aXMkh2/ChuVDT01NTfp89gq5Pt5EortlTaqI2DDz6P/fjQu7XzU+jkubrBq9UUgYA8MnAgmCfeuBjjE+mkd/oqKLAgG40Wgebk9bfn3ti+RuwQKApwB85/Tk5GtLz/N6E8McQDg1NfVOIH4N5POlEzJ2SVm3ADjNsujx7dsGtnzNj+BHUgVrB5ow5UUR0MlfcMd/BDRXLoS8C26ZBmDOpa+fmZr4pfL75OuY15mdnpp6bxbwOZDfV5KB2AULMAIsbLjnPzQzNfktqbw7oYtIdDh9evyRhTl+jrv+utw33ZAiFknSLASP8be3b9/ypffN3vfUJvXKEAAC+cFST5j9qlU+Pj5+ia77DSwrACvRDAdMz0nbfX2irGUU2kLIzF1/6bleNnVy/E1NGnK+UbUf0yenf1sxvlruTxT1FBvuMIiF35EhxvhLM7fuf11ZM5ayKTvUxVQAbGZq4s2BegUUT1hAxgCJHmW+3otSZhbcdVzwfzczOfGWDTrkcgBhYmLin2O+8DJK78yMwSgSvhFEOgJwMwuK89OI+aunJyd/fEnXYHRbddlqY5yNYLUt+f1GGmiRU+o9y3VC80Rx9emt1vS03Rp6HfWhZ2fHT23fWvsiwN9UhDlljhhF93W2Kd7UZOGphXz+e2emJr+6PFQ6Ylf2AqACIINkUNlj5vIaFwy++FzXdDN2LGc9z/P35tCCszVFI3Z/D3cCAIm/LveMCvvCZSzNGg5WCUa8uCXyVr22N/qwKDlfjECbhVJy94OK/trpk+NfODMzcaxJhWuDySqymZmZP5Pnn6248E+1jJkrpwpbB5ljnQI8DiiGwADpPKFvPzU5/QYcO5Z3KsLGqCvOprWebavlA518bS7TKVZGiFwTgXYA4eTJk+9emJ9/MaDfdYkgglQcQB1cqI1bppMMBOjuv6M4/+KZycl3bXBebyldc2p2cnLi1YC+ntKpYBZQxARjhz/blWNTdEv7QwAvmpqaemeXGJHVfP7Knh7uYOtVj0W3p3McP358bnJi4jtd+Re4/AGjBdpiqHMd9o0iSSvIs38gLvhnn56e/m9NttM7J59W0XpnRxi0AKBWq00IOmHFe+QV7tGuWpvzgf+Yy3Nddoy08/0kKSfw7JGRkcMNB9QqDu3K9z/ZMjNTB2xRu08h1k0GM8tImoAzUvxTiJ93+8HbXjo1NfHWphtmt6yxHECYmZn55xjzl0X3nyM5h6J2SuvBnVTaOQsMMebvn4/xX09OTP7yEr9LJ97coa5bR5U9WSshiUcfffQ0gNcNDw//fpS+1yy8DCTkjiZjbmXspJU+VloS0g2kBUCQ8B5F/9mZmcl3NTnuYjfkYgPQxMTEW4aGht4N92+m1b6JZje5VDT4EWJZTNBOa6JlxoahaJOio1H5z52env6LLhqbFUgEB2gWKIUrfdG8TqhES4lI47cCjaDZNvRmr6xdZhYID8s3veYK4SM1LSyCht2eZdblJJoAeGry1F/t2bPnBVu3bv96l7/BzMZAomxwkTcILcvpbvFGqKYagIxkAIm4kN9r5C9MT0/+buOw6/S+ie6UtNtCCLa49huGQVc5hK72dVix941wjzd0anuOj49fGhoefjgMhDu9/Jxc0XTpqqbUvHLPQ9Lubdu2sVvUYbKFhU8i1M6GYLcW/4VNc6A1cwwCMLMsz/NXA3jjKu39dqMFsBQnKo2Agde9xRl01c8JBDMixrilRbu8hWaBrqC2ZEfZhmwpUXTFBsozFO7uJD/o0j8jxg94LXzw9PjEIwBw8uQjzWeed2PUrczH/p7h4eE/AvCdDPYqEsEdkBZtjrVZfKomW5eRDAYC0v0Af3Z6cuq3Gw7RTts5kjvNLLg88KrzunkNX3uNszzXrrdOrv/aus5rcxWDrKte2whI2p21uBAIgFNTU/8XwP/dPzz8ZZC/luRnmYVdkhoHX/HugoPX7WnZbKXKCBpBIhCEx3heyv9Wxt+amTz5Z02/101S8Y1Tz6anp08C+C/1ev035fhqQF9Ms7uIkBVjc7kzYNP3vtbYeNPLW1k0CRSeeETPHwf0Xne89dTU1B8vea3Y9VqzwL0e83c6+BSgAMVl6SGv+mOHrrbD7q5tWVb7QA/mc4nyd7jibS7OL28zbIWjyRcXC4so8qX49KVzXT4Wjb0fzpw58yRw5k2Dg4O/K+p1gF4N8jOMjX2jpUR4TTalbBQQSCLGOCfg/RDesWUge2vZ1n7dPFfxppvmcWHuf3vue0Tli6kE8Gt2t1rmv4g5ajJNv/Od71TF89zwmsoC3zq/kJ+DdBGiyWwV2/rKUKhfEWVl5q7ZJy/MX+iWQsKZmZnH6vXRn/fcP5XEJQdMK8zASt7kPM+3Aji74gscbZzQ+huPOS7bwsuXJ7/ue/lVPzfA81xbzeyeNa4LL/95LGL+Dwzhgl/Xe+4rJJcJrf0tQPH8gnTeYHOkznuOf4qR0zOPjj+85IWbo0WxFxwGU1NTHwTw6tHR0c9x+WvlfLlZuLXRTLvJ1sXW7BxJwtxjLuEfPMbf3ev52+6ZPP30eto50v8sj/OPkLy0uI607FXpOiQXK+yApp9qdfvjyte+vj1bJGlqPqsRKD3BCtI2FydhaGhoxMxeHWP8nCzLngNwvxwBLBPLoOL/mrqmFnPti/9bcsiR0+wUEO+V218Z/I+mpqYmr/W+6M7c8kUCOzY2tnVB+kwDXpVHfQagMYI3mQWYEe5eeJ2kK3J5rrhWeVHi4p7P0zgD+j35QvzrgSz7o7Jlea+MTULC9dxVAZcLgcPo6OjzYoxfTvIlEm4nuRcqErm8PDu0eIRcbVMIwOUwIUo4TfKTgN7j7u+Ynp7+5JJ9kxRqEhJ6A9kSTyt6tP7MAWBwcPAWhNq/I/BvJf9UkoMAt5pZaZDiovBcM0FYDMlRkAsCRPFRyh6U6W8j9fZTExP3JTvXvc2KuJw8Wr1eH5Z0R57rQAj2PBpuEDUo4RmE7WrkQEo8T4vHBZsO1DkXPxrdxwfMHlhCDNmDMmy21BN86NDLtzz55McPhcDbHLwzy/AMj9hJxAMkxgAMlPuEDs0SOA7aY3I7C9dHs0wT87XaA6dPnHi0x8cGK9ysq/Bq9mtRbyue/l5bE0s9JFav1w8G4FBEOCj5XaJ2ihihdBtgOxZtCvAE6Q9JPBUM5+C4x8wmarX8gYcemj7ZRfvGemSeO7FHu3FtWgcjLL1mCzs1563wEy4jnN4vBDAsvQTs3Dl4y7ZdtTsJH82MzwOwR/S9JO6AeHPx+zQAFwWcIHBS9CcpfVzQQ3G+9uCjj04s9dJvFHHuhnXUMfz/rwsBtAvIpikAAAAASUVORK5CYII=">
+    <span class="ptitle" id="title">Leavers 2027</span>
+  </div>
+  <div class="hbtns">
+    <button class="pill" id="fsBtn" type="button">Full screen</button>
+    <a class="pill site-only" href="https://cottonridge.co.uk" target="_blank" rel="noopener">View range online</a>
+  </div>
+</header>
+
+<div class="stage">
+  <button class="hint prev" id="prevBtn" aria-label="Previous page">&#8249;</button>
+  <div class="bookwrap" id="bookwrap"><div id="zoomer"><div class="shade" id="shadeL"></div><div class="shade" id="shadeR"></div><div id="book"></div></div><div class="status" id="status" hidden></div></div>
+  <button class="hint next" id="nextBtn" aria-label="Next page">&#8250;</button>
+  <div class="zoomctl" id="zoomCtl" role="group" aria-label="Zoom">
+    <button id="zoomOut" type="button" aria-label="Zoom out" title="Zoom out (-)">&#8722;</button>
+    <span class="zv" id="zoomVal">100%</span>
+    <button id="zoomIn" type="button" aria-label="Zoom in" title="Zoom in (+ or Ctrl + scroll)">+</button>
+    <button id="zoomFit" type="button" aria-label="Reset zoom" title="Reset zoom (0)">&#10530;</button>
+  </div>
+</div>
+
+<div class="thumbs" id="thumbs" hidden></div>
+<footer class="site-footer">
+  <div class="fl"><span class="pageno" id="pageNo">Page 1 of 1</span><button class="linkbtn" id="allBtn" type="button">Show all pages</button></div>
+  <div class="fr"><a href="mailto:salesteam@cottonridge.co.uk">salesteam@cottonridge.co.uk</a><a href="tel:01543278558">01543 278 558</a></div>
+</footer>
+
+
+<script>
+(function(){
+  var stageEl = document.querySelector('.stage');
+  var wrapEl = document.getElementById('bookwrap');
+  var bookEl = document.getElementById('book');
+  var prevBtn = document.getElementById('prevBtn');
+  var nextBtn = document.getElementById('nextBtn');
+  var FLIP_MS = 480; // one constant speed for every turn
+  var ratio = 1.4142, pages = [], docTitle = 'Leavers 2027';
+  var zoomerEl = document.getElementById('zoomer'), shadeL = document.getElementById('shadeL'), shadeR = document.getElementById('shadeR');
+  var zoom = 1, panX = 0, panY = 0, ZMIN = 1, ZMAX = 4;
+  var titleEl = document.getElementById('title'), statusEl = document.getElementById('status');
+  var pageFlip = null, spreadMode = true, total = 0, hasBlanks = false, endAlone = false;
+  var curIdx = 0, busy = false, queued = 0, queuedDir = 0, busyTimer, builtW = 0, builtH = 0;
+
+  function wantsSpread(){ return wrapEl.clientWidth >= 560; }
+
+  // Fit a page into the stage: half the width in spread mode, full width on phones.
+  function sizeFor(){
+    var maxW = wrapEl.clientWidth, maxH = wrapEl.clientHeight;
+    var w = maxW / (wantsSpread() ? 2 : 1), h = w / ratio;
+    if (h > maxH){ h = maxH; w = h * ratio; }
+    return { w: Math.max(200, Math.floor(w)), h: Math.max(140, Math.floor(h)) };
+  }
+
+  function leaf(cls, src){
+    var div = document.createElement('div');
+    div.className = 'page' + (cls ? ' ' + cls : '');
+    div.setAttribute('data-density', 'soft'); // every leaf, covers included, turns the same way
+    if (src){
+      var img = document.createElement('img');
+      img.decoding = 'sync'; img.src = src; img.draggable = false;
+      if (img.decode) img.decode().catch(function(){});   // pre-decode so a page never pops in blank
+      div.appendChild(img);
+    }
+    bookEl.appendChild(div);
+  }
+
+  // The library forces first/last pages "hard" when showCover is on, so covers
+  // are instead paired with invisible blank leaves. They then turn exactly like
+  // any other page, and the book slides to keep a lone cover centred.
+  function build(keepReal){
+    clearTimeout(busyTimer);
+    if (pageFlip){ try { pageFlip.destroy(); } catch(e){} pageFlip = null; }
+    if (bookEl && bookEl.parentNode) bookEl.parentNode.removeChild(bookEl);
+    bookEl = document.createElement('div');
+    bookEl.id = 'book';
+    zoomerEl.appendChild(bookEl);
+    setZoom(1, 0, 0, false);   // a rebuilt book always starts un-zoomed
+    busy = false; queued = 0; queuedDir = 0; curIdx = 0;
+    titleEl.textContent = docTitle; document.title = docTitle;
+    spreadMode = wantsSpread();
+    hasBlanks = spreadMode;
+    endAlone = hasBlanks && (pages.length % 2 === 0);   // even count: back cover sits alone
+    if (hasBlanks) leaf('blank');
+    pages.forEach(function(src){ leaf('', src); });
+    if (endAlone) leaf('blank');
+    total = pages.length + (hasBlanks ? 1 : 0) + (endAlone ? 1 : 0);
+
+    builtW = wrapEl.clientWidth; builtH = wrapEl.clientHeight;
+    var size = sizeFor();
+    // the zoom wrapper needs an explicit size: the flip library measures its parent when it starts
+    zoomerEl.style.width = size.w * (spreadMode ? 2 : 1) + 'px';
+    zoomerEl.style.height = size.h + 'px';
+    pageFlip = new St.PageFlip(bookEl, {
+      width: size.w, height: size.h, size: 'fixed',
+      minWidth: 200, maxWidth: 1400, minHeight: 140, maxHeight: 1400,
+      showCover: false, usePortrait: true,
+      maxShadowOpacity: 0.3, mobileScrollSupport: false,
+      useMouseEvents: true, flippingTime: FLIP_MS,
+    });
+    pageFlip.loadFromHTML(document.querySelectorAll('#book .page'));
+    pageFlip.on('flip', function(e){ if (!busy){ curIdx = e.data; sync(e.data); } });
+    var startLeaf = 0;
+    if (keepReal > 0){            // keep the reader on the same page after a rebuild
+      startLeaf = keepReal + (hasBlanks ? 1 : 0);
+      if (hasBlanks && startLeaf % 2) startLeaf -= 1;
+      startLeaf = Math.min(startLeaf, lastIdx());
+      try { pageFlip.turnToPage(startLeaf); } catch(e){ startLeaf = 0; }
+      curIdx = startLeaf;
+    }
+    shadowSeen = { L: false, R: false };
+    bookEl.style.transition = 'none';
+    sync(startLeaf);
+    placeShadows(startLeaf, true);
+    var th = document.getElementById('thumbs'); if (th && !th.hidden && thumbsFor !== pages) fillStrip();   // the strip follows page choices
+    void bookEl.offsetWidth;
+    bookEl.style.transition = '';
+  }
+
+  function lastIdx(){ return hasBlanks ? (total % 2 ? total - 1 : total - 2) : total - 1; }
+  function shiftFor(idx){
+    if (!hasBlanks) return 0;
+    var w = pageFlip.getSettings().width;
+    if (idx <= 0) return -w / 2;                          // front cover sits on the right half
+    if (endAlone && idx >= lastIdx()) return w / 2;       // back cover sits on the left half
+    return 0;
+  }
+  // Shadows: left page, right page. A shadow slides with its page, fades out at once when its page goes
+  // away, and fades in only after the turn has finished when its page arrives.
+  var shadowSeen = { L: false, R: false }, shadowMs = FLIP_MS;
+  function placeShadows(idx, instant){
+    var zw = zoomerEl.offsetWidth, pw = hasBlanks ? zw / 2 : zw, st;
+    if (!hasBlanks) st = { R: [0, 1], L: [0, 0] };
+    else if (idx <= 0) st = { R: [pw / 2, 1], L: [0, 0] };                       // lone front cover
+    else if (endAlone && idx >= lastIdx()) st = { R: [pw, 0], L: [pw / 2, 1] };  // lone back cover
+    else st = { R: [pw, 1], L: [0, 1] };                                         // spread
+    [['L', shadeL], ['R', shadeR]].forEach(function(p){
+      var key = p[0], el = p[1], x = st[key][0], on = st[key][1];
+      var appearing = on && !shadowSeen[key];
+      el.style.width = pw + 'px';
+      if (instant){ el.style.transition = 'none'; }
+      else {
+        var slide = 'left ' + shadowMs + 'ms cubic-bezier(.45,0,.25,1)';
+        el.style.transition = slide + ', opacity ' + (appearing ? '.22s ease ' + shadowMs + 'ms' : '.12s ease 0s');
+      }
+      el.style.left = x + 'px'; el.style.opacity = on ? '1' : '0';
+      shadowSeen[key] = !!on;
+    });
+  }
+
+  function sync(idx){
+    updateCounter(idx);
+    paintStrip(idx);
+    bookEl.style.transform = 'translateX(' + shiftFor(idx) + 'px)';
+    placeShadows(idx);
+    prevBtn.disabled = idx <= 0;
+    nextBtn.disabled = idx >= lastIdx();
+  }
+
+  // Turns are queued: if you keep scrolling while a page is turning, the next
+  // turn starts the instant the current one lands, so scrolling feels continuous.
+  function setSpeed(ms){
+    pageFlip.getSettings().flippingTime = ms;
+    bookEl.style.transitionDuration = '.45s,.45s,' + ms + 'ms';
+    shadowMs = ms;
+  }
+  function finish(){
+    if (!pageFlip) return;
+    if (pageFlip.getState() !== 'read'){ busyTimer = setTimeout(finish, 16); return; }
+    curIdx = pageFlip.getCurrentPageIndex();
+    sync(curIdx);
+    busy = false;
+    if (queued > 0){
+      var d = queuedDir; queued--;
+      if (!queued) queuedDir = 0;
+      go(d);
+    }
+  }
+  function go(dir){
+    if (!pageFlip) return;
+    if (busy){
+      if (queuedDir && queuedDir !== dir){ queued = 0; }   // reversing: drop the backlog
+      queuedDir = dir;
+      queued = Math.min(queued + 1, 2);
+      return;
+    }
+    var step = hasBlanks ? 2 : 1;
+    var t = Math.max(0, Math.min(lastIdx(), curIdx + dir * step));
+    if (t === curIdx){ queued = 0; return; }
+    setSpeed(FLIP_MS);
+    busy = true;
+    busyTimer = setTimeout(finish, FLIP_MS * 0.8);
+    sync(t); // slide starts together with the page turn
+    if (dir > 0) pageFlip.flipNext(); else pageFlip.flipPrev();
+  }
+
+
+  function say(msg){ statusEl.hidden = !msg; statusEl.textContent = msg || ''; }
+  function flash(msg, ms){ say(msg); setTimeout(function(){ say(''); }, ms || 3000); }
+
+  // ---- zoom (desktop) ------------------------------------------------------
+  // The book is scaled with CSS inside #zoomer. While zoomed, mouse drags pan the page instead of
+  // flipping it (the flip library cannot read scaled mouse positions), and plain scroll pans.
+  function clampPan(){
+    var ww = wrapEl.clientWidth, wh = wrapEl.clientHeight;
+    var bw = zoomerEl.offsetWidth * zoom, bh = zoomerEl.offsetHeight * zoom;
+    var mx = Math.max(0, (bw - ww) / 2) + 60, my = Math.max(0, (bh - wh) / 2) + 60;
+    panX = Math.max(-mx, Math.min(mx, panX));
+    panY = Math.max(-my, Math.min(my, panY));
+  }
+  function setZoom(z, px, py, animate){
+    zoom = Math.max(ZMIN, Math.min(ZMAX, z));
+    if (zoom === 1){ panX = 0; panY = 0; } else { panX = px; panY = py; clampPan(); }
+    zoomerEl.style.transition = animate ? 'transform .18s ease-out' : 'none';
+    zoomerEl.style.transform = zoom === 1 ? '' : 'translate(' + panX + 'px,' + panY + 'px) scale(' + zoom + ')';
+    wrapEl.classList.toggle('zoomed', zoom > 1);
+    var zv = document.getElementById('zoomVal'); if (zv) zv.textContent = Math.round(zoom * 100) + '%';
+    var zi = document.getElementById('zoomIn'), zo = document.getElementById('zoomOut'), zf = document.getElementById('zoomFit');
+    if (zi) zi.disabled = zoom >= ZMAX; if (zo) zo.disabled = zoom <= ZMIN; if (zf) zf.disabled = zoom === 1;
+  }
+  // zoom keeping the point under (cx, cy) fixed on screen (cx, cy default to the middle of the book area)
+  function zoomAt(z2, cx, cy, animate){
+    z2 = Math.max(ZMIN, Math.min(ZMAX, z2));
+    var r = wrapEl.getBoundingClientRect(), mx = r.left + r.width / 2, my = r.top + r.height / 2;
+    if (cx == null){ cx = mx; cy = my; }
+    var ux = (cx - mx - panX) / zoom, uy = (cy - my - panY) / zoom;
+    setZoom(z2, cx - mx - z2 * ux, cy - my - z2 * uy, animate);
+  }
+  function setupZoom(){
+    document.getElementById('zoomIn').addEventListener('click', function(){ zoomAt(zoom * 1.5, null, null, true); });
+    document.getElementById('zoomOut').addEventListener('click', function(){ zoomAt(zoom / 1.5, null, null, true); });
+    document.getElementById('zoomFit').addEventListener('click', function(){ setZoom(1, 0, 0, true); });
+    document.addEventListener('keydown', function(e){
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === '+' || e.key === '=') zoomAt(zoom * 1.5, null, null, true);
+      else if (e.key === '-' || e.key === '_') zoomAt(zoom / 1.5, null, null, true);
+      else if (e.key === '0') setZoom(1, 0, 0, true);
+    });
+    // drag to pan while zoomed (captured first so the flip library never sees these drags)
+    var drag = null;
+    function block(e){ e.stopPropagation(); }
+    ['mousedown', 'touchstart'].forEach(function(t){
+      wrapEl.addEventListener(t, function(e){
+        if (zoom <= 1) return;
+        block(e);
+        if (t === 'mousedown' && e.button === 0){
+          e.preventDefault();
+          drag = { x: e.clientX, y: e.clientY, px: panX, py: panY };
+          wrapEl.classList.add('panning');
+        }
+      }, true);
+    });
+    ['mouseup', 'touchend', 'mousemove', 'touchmove'].forEach(function(t){
+      wrapEl.addEventListener(t, function(e){ if (zoom > 1) block(e); }, true);
+    });
+    window.addEventListener('mousemove', function(e){
+      if (!drag) return;
+      panX = drag.px + (e.clientX - drag.x); panY = drag.py + (e.clientY - drag.y);
+      setZoom(zoom, panX, panY, false);
+    });
+    window.addEventListener('mouseup', function(){ drag = null; wrapEl.classList.remove('panning'); });
+  }
+
+
+  // ---- page counter, full screen, all pages -----------------------------------------------------
+  function updateCounter(idx){
+    var el = document.getElementById('pageNo'); if (!el) return;
+    var N = pages.length, t;
+    if (!hasBlanks) t = 'Page ' + Math.min(N, idx + 1) + ' of ' + N;
+    else {
+      var l = Math.max(1, idx), r = Math.min(N, idx + 1);
+      t = (l >= r) ? 'Page ' + r + ' of ' + N : 'Pages ' + l + '–' + r + ' of ' + N;
+    }
+    el.textContent = t;
+  }
+  var thumbsFor = null, thumbUrls = [];
+  function makeThumbs(){
+    if (thumbsFor === pages) return Promise.resolve();
+    var list = pages.slice(), ref = pages;
+    return Promise.all(list.map(function(src){
+      return new Promise(function(res){
+        var im = new Image();
+        im.onload = function(){
+          var h = 220, w = Math.round(h * im.naturalWidth / im.naturalHeight), c = document.createElement('canvas'); c.width = w; c.height = h;
+          var x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, w, h);
+          res(c.toDataURL('image/jpeg', 0.8));
+        };
+        im.onerror = function(){ res(src); };
+        im.src = src;
+      });
+    })).then(function(urls){ thumbUrls = urls; thumbsFor = ref; });
+  }
+  function fillStrip(){
+    var strip = document.getElementById('thumbs');
+    return makeThumbs().then(function(){
+      strip.innerHTML = '';
+      thumbUrls.forEach(function(u, i){
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'tb'; b.setAttribute('aria-label', 'Go to page ' + (i + 1));
+        var im = document.createElement('img'); im.alt = 'Page ' + (i + 1); im.src = u; b.appendChild(im);
+        b.addEventListener('click', function(){ build(i); });
+        strip.appendChild(b);
+      });
+      paintStrip(curIdx);
+    });
+  }
+  function paintStrip(idx){
+    var strip = document.getElementById('thumbs'); if (!strip || strip.hidden || !strip.children.length) return;
+    var N = pages.length, l, r;
+    if (!hasBlanks){ l = r = Math.min(N - 1, idx); } else { l = Math.max(0, idx - 1); r = Math.min(N - 1, idx); }
+    var first = null;
+    Array.prototype.forEach.call(strip.children, function(b, i){
+      var on = i >= l && i <= r; b.classList.toggle('on', on); if (on && !first) first = b;
+    });
+    if (first){ strip.scrollTo({ left: Math.max(0, first.offsetLeft - strip.clientWidth / 2 + first.offsetWidth), behavior: 'smooth' }); }
+  }
+  function setupChrome(){
+    var fs = document.getElementById('fsBtn');
+    if (fs){
+      if (!document.fullscreenEnabled){ fs.hidden = true; }
+      fs.addEventListener('click', function(){
+        if (document.fullscreenElement) document.exitFullscreen();
+        else document.documentElement.requestFullscreen().catch(function(){});
+      });
+      document.addEventListener('fullscreenchange', function(){ fs.textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen'; });
+    }
+    var all = document.getElementById('allBtn'), strip = document.getElementById('thumbs');
+    if (all) all.addEventListener('click', function(){
+      var show = strip.hidden; strip.hidden = !show; all.textContent = show ? 'Hide pages' : 'Show all pages';
+      if (show) fillStrip();
+    });
+  }
+
+  function start(){
+    var P = window.PRELOADED || { pages: [] };
+    pages = P.pages; ratio = P.ratio || ratio; docTitle = P.title || docTitle;
+    build();
+    setupZoom();
+    setupChrome();
+    prevBtn.addEventListener('click', function(){ go(-1); });
+    nextBtn.addEventListener('click', function(){ go(1); });
+    document.addEventListener('keydown', function(e){
+      if (e.key === 'ArrowRight') go(1);
+      if (e.key === 'ArrowLeft') go(-1);
+    });
+    // Scroll (wheel / trackpad) turns pages; one turn per gesture burst.
+    var acc = 0, accReset;
+    stageEl.addEventListener('wheel', function(e){
+      e.preventDefault();
+      if (e.ctrlKey || e.metaKey){                    // Ctrl/Cmd + scroll, or trackpad pinch: zoom at the cursor
+        zoomAt(zoom * Math.exp(-e.deltaY * 0.01), e.clientX, e.clientY, false);
+        return;
+      }
+      if (zoom > 1){                                  // zoomed in: scrolling moves around the page
+        setZoom(zoom, panX - e.deltaX, panY - e.deltaY, false);
+        return;
+      }
+      acc += Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      clearTimeout(accReset);
+      accReset = setTimeout(function(){ acc = 0; }, 120);
+      if (Math.abs(acc) >= 50){ var d = acc > 0 ? 1 : -1; acc = 0; go(d); }
+    }, { passive: false });
+
+    // The library cannot resize itself, so a change to the available space rebuilds the
+    // book on the same page (the frame is often resized just after load).
+    var resizeTimer;
+    function onSize(){
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function(){
+        if (!pageFlip) return;
+        if (Math.abs(wrapEl.clientWidth - builtW) < 3 && Math.abs(wrapEl.clientHeight - builtH) < 3) return;
+        build(Math.max(0, curIdx - (hasBlanks ? 1 : 0)));
+      }, 120);
+    }
+    window.addEventListener('resize', onSize);
+    if (window.ResizeObserver) new ResizeObserver(onSize).observe(wrapEl);
+  }
+
+  if (window.St && window.St.PageFlip) start();
+  else window.addEventListener('load', start);
+})();
+</script>
+
+</body>
+</html>
